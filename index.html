@@ -464,28 +464,22 @@ html .work.peeking li:not(.peeked) { opacity: 0.32; }
 
   <div class="wrap">
     <section class="sec" id="work">
-      <div class="label rv"><h2>Selected Work</h2><p>프로젝트 <span class="spy">01</span> / 04</p></div>
+      <div class="label rv"><h2>Selected Work</h2><p>프로젝트 <span class="spy">01</span> / 03</p></div>
       <ol class="work">
-        <li class="rv" data-fig="16문항" data-cap="22문항 중 공식 풀이와 일치"><a href="#kdfs-challenge-2026">
-          <div class="meta"><span><i>01</i>한국디지털포렌식학회</span><span>2026</span></div>
-          <h3>KDFS Challenge 2026<span class="go" aria-hidden="true">↗</span></h3>
-          <p>2시간 현장 CTF의 22문항을 준비한 절차에 따라 Claude 세션이 분석했습니다.</p>
-          <div class="facts">3인 팀 · 분석 도구·절차 준비, 답안 검토·제출 담당 · 22문항 중 공식 풀이와 일치 <b data-count="16" data-unit="문항">16문항</b></div>
-        </a></li>
-        <li class="rv" style="--i: 1" data-fig="90%" data-cap="정확도"><a href="#hanium-2024-secure-coding">
-          <div class="meta"><span><i>02</i>2024년 한이음 ICT멘토링</span><span>2024</span></div>
+        <li class="rv" data-fig="90%" data-cap="정확도"><a href="#hanium-2024-secure-coding">
+          <div class="meta"><span><i>01</i>2024년 한이음 ICT멘토링</span><span>2024</span></div>
           <h3>AI 기반의 소스 및 바이너리 시큐어 코딩 점검 도구<span class="go" aria-hidden="true">↗</span></h3>
           <p>C 코드의 취약점을 LLVM IR과 LSTM으로 탐지해 웹과 PDF 보고서로 보여 줍니다.</p>
           <div class="facts">5인 팀 · 웹 개발 담당 · 정확도 <b data-count="90" data-unit="%">90%</b></div>
         </a></li>
-        <li class="rv" style="--i: 2" data-fig="94.55%" data-cap="재현율"><a href="#ai-security-2023-swat-ids">
-          <div class="meta"><span><i>03</i>2023 AI보안 기술개발 교육과정 네트워크반</span><span>2023</span></div>
+        <li class="rv" style="--i: 1" data-fig="94.55%" data-cap="재현율"><a href="#ai-security-2023-swat-ids">
+          <div class="meta"><span><i>02</i>2023 AI보안 기술개발 교육과정 네트워크반</span><span>2023</span></div>
           <h3>생성모델(GAN)을 활용한 <span class="nb">침입 탐지 모델</span> 개선 프로세스<span class="go" aria-hidden="true">↗</span></h3>
           <p>예측에 실패한 공격 데이터를 WGAN-GP로 증강해 침입 탐지 모델을 재학습합니다.</p>
           <div class="facts">4인 팀 · XSS 데이터 전처리, 생성 데이터 검증 담당 · 재현율 <b data-count="94.55" data-unit="%">94.55%</b></div>
         </a></li>
-        <li class="rv" style="--i: 3" data-fig="6인" data-cap="팀으로 해커톤에 참가"><a href="#kisia-hackathon-2023-masking">
-          <div class="meta"><span><i>04</i>제1회 KISIA 정보보호 해커톤</span><span>2023</span></div>
+        <li class="rv" style="--i: 2" data-fig="6인" data-cap="팀으로 해커톤에 참가"><a href="#kisia-hackathon-2023-masking">
+          <div class="meta"><span><i>03</i>제1회 KISIA 정보보호 해커톤</span><span>2023</span></div>
           <h3>개인정보 선택적 마스킹 어플리케이션<span class="go" aria-hidden="true">↗</span></h3>
           <p>사진과 영상에서 얼굴과 글자를 인식하고, 선택한 부분만 마스킹합니다.</p>
           <div class="facts">6인 팀 · 블러 처리 담당</div>
@@ -534,37 +528,8 @@ html .work.peeking li:not(.peeked) { opacity: 0.32; }
 
   <!-- 프로젝트 상세. 스크립트가 켜져 있으면 눌렀을 때 화면 전체로 펼쳐지고, 꺼져 있으면 여기 그대로 보인다 -->
   <div class="cases wrap">
-    <article class="case" id="kdfs-challenge-2026">
-      <p class="kicker"><i>01</i>한국디지털포렌식학회 · 2026-11-09 · 3인 팀</p>
-      <h2 class="case-title">KDFS Challenge 2026</h2>
-      <p class="lead">2시간 동안 22문항을 푸는 현장 디지털포렌식 CTF입니다. 대회 전에 복호화와 triage 스크립트, 분석 절차를 준비했고, 대회에서는 그 절차에 따라 Claude 세션이 분석했습니다.</p>
-      <div class="nums">
-        <div><b data-count="22" data-unit="문항">22문항</b><span>네 테마</span></div>
-        <div><b data-count="2" data-unit="시간">2시간</b><span>현장 대회</span></div>
-        <div><b data-count="4" data-unit="개">4개</b><span>Claude 세션(통제 1, 분석 3)</span></div>
-        <div><b data-count="16" data-unit="문항">16문항</b><span>22문항 중 공식 풀이와 일치</span></div>
-      </div>
-      <h3 class="part">Problem</h3>
-      <p>암호화된 문제 파일의 비밀번호는 대회 시작 시각에 공개됩니다. 그때부터 2시간 안에 이미지를 복호화하고 네 테마(Forensic, Forensic2, Mobile, Cloud) 22문항에 답해야 합니다. 증거는 Ubuntu와 Windows 11 디스크 이미지, 안드로이드 취득본, PC 이미지 5개와 Nextcloud 서버 기록이었습니다.</p>
-      <h3 class="part">Approach</h3>
-      <p>복호화가 끝난 이미지는 스크립트(go.py)가 차례로 triage합니다. 분석 세션 셋(Forensic과 Forensic2, Mobile, Cloud)은 자기 이미지가 분석 가능해지면 바로 시작하고, 통제 세션 하나가 진행 상황과 자원을 확인하고 제출 보드를 작성했습니다.</p>
-      <p>이미지 세 개(54.8GB)의 복호화는 대회 시작 16분 26초 뒤에 끝났습니다. 노트북의 RAM 여유가 0.2~0.6GB로 떨어져 Forensic triage가 485초 대기했고, 유휴 앱의 작업 집합을 비운 뒤 풀렸습니다.</p>
-      <ol class="flow" style="--steps: 5" aria-label="처리 과정">
-        <li style="--k: 0"><b>복호화</b><span>이미지 3개, 54.8GB</span></li>
-        <li style="--k: 1"><b>triage</b><span>go.py가 차례로 실행</span></li>
-        <li style="--k: 2"><b>분석 세션</b><span>Forensic·Forensic2, Mobile, Cloud</span></li>
-        <li style="--k: 3"><b>제출 보드</b><span>통제 세션이 작성</span></li>
-        <li style="--k: 4"><b>검토 · 제출</b><span>답을 검토하고 제출</span></li>
-      </ol>
-      <h3 class="part">My part</h3>
-      <p>대회 전에 복호화와 triage 스크립트, 분석 절차를 준비했습니다. 대회에서는 세션이 낸 답을 검토하고 제출할지 정했습니다.</p>
-      <p>대회 뒤에는 학회가 공개한 풀이와 문항별로 대조해 일치하지 않은 문항을 원인별로 나눴습니다. 복호 도구에서 키의 앞뒤 절반이 뒤바뀐 오류를 찾아 고치고, 고정된 정답으로 검사하는 테스트를 추가했습니다.</p>
-      <h3 class="part">Outcome</h3>
-      <p>장려상을 받았습니다. 대회 뒤 공식 풀이와 대조하니 22문항 가운데 16문항이 일치했습니다(Forensic 5/5, Mobile 6/6, Forensic2 3/5, Cloud 2/6).</p>
-      <p>일치하지 않은 6문항의 원인은 둘이었습니다. Forensic2의 2문항은 저장된 자격증명을 복원하는 단계에서 분석 세션이 멈췄습니다. Cloud의 4문항은 관찰은 맞았지만 정책을 판정할 때 완화된 해석을 골랐습니다. 세션이 Cloud의 판정 규칙을 절차서에 반영하고, 정답을 읽지 못하게 막은 상태에서 다시 풀어 Cloud 6문항이 모두 일치했습니다.</p>
-    </article>
     <article class="case" id="hanium-2024-secure-coding">
-      <p class="kicker"><i>02</i>2024년 한이음 ICT멘토링 · 2024-04 – 2024-10 · 5인 팀</p>
+      <p class="kicker"><i>01</i>2024년 한이음 ICT멘토링 · 2024-04 – 2024-10 · 5인 팀</p>
       <h2 class="case-title">AI 기반의 소스 및 바이너리 시큐어 코딩 점검 도구</h2>
       <p class="lead">취약 코드와 안전한 코드를 학습한 모델로 C 코드의 취약점을 탐지하고, 점검 결과를 웹과 PDF 보고서로 보여 주는 도구입니다.</p>
       <div class="nums">
@@ -592,7 +557,7 @@ html .work.peeking li:not(.peeked) { opacity: 0.32; }
       <div class="outs"><a href="https://www.youtube.com/watch?v=cUDbjL4hs7s" target="_blank" rel="noopener">작동 영상 ↗</a></div>
     </article>
     <article class="case" id="ai-security-2023-swat-ids">
-      <p class="kicker"><i>03</i>2023 AI보안 기술개발 교육과정 네트워크반 · 4인 팀</p>
+      <p class="kicker"><i>02</i>2023 AI보안 기술개발 교육과정 네트워크반 · 4인 팀</p>
       <h2 class="case-title">생성모델(GAN)을 활용한 <span class="nb">침입 탐지 모델</span> 개선 프로세스</h2>
       <p class="lead">보안관제 초기 모델이 예측하지 못한 이벤트를 생성 모델(WGAN-GP)로 증강해 모델을 재학습하는 프로세스입니다.</p>
       <div class="nums">
@@ -619,7 +584,7 @@ html .work.peeking li:not(.peeked) { opacity: 0.32; }
       <p>증강 없이 예측한 시나리오 1에서는 재현율 70.75%, F1 스코어 69.46%였고, 증강 데이터로 재학습한 시나리오 2에서는 재현율 94.55%, F1 스코어 92.81%였습니다. 이 프로젝트로 2023 AI보안 기술개발 교육과정 우수상을 받았습니다.</p>
     </article>
     <article class="case" id="kisia-hackathon-2023-masking">
-      <p class="kicker"><i>04</i>제1회 KISIA 정보보호 해커톤 · 2023-11-14 · 6인 팀</p>
+      <p class="kicker"><i>03</i>제1회 KISIA 정보보호 해커톤 · 2023-11-14 · 6인 팀</p>
       <h2 class="case-title">개인정보 선택적 마스킹 어플리케이션</h2>
       <p class="lead">사진과 영상에서 얼굴과 글자를 인식하고, 사용자가 선택한 부분만 마스킹하는 도구입니다.</p>
       <div class="nums two">
@@ -661,7 +626,7 @@ html .work.peeking li:not(.peeked) { opacity: 0.32; }
 <div class="sheet" role="dialog" aria-modal="true" aria-label="프로젝트 상세" aria-hidden="true">
   <div class="sheet-bar">
     <button class="sheet-close" type="button">← 목록으로</button>
-    <div class="where"><button class="sheet-prev" type="button">이전</button><span class="idx">01 / 04</span><button class="sheet-next" type="button">다음</button></div>
+    <div class="where"><button class="sheet-prev" type="button">이전</button><span class="idx">01 / 03</span><button class="sheet-next" type="button">다음</button></div>
   </div>
   <div class="sheet-body case"></div>
 </div>
