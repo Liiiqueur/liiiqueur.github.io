@@ -1,0 +1,1378 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>윤건우 | Digital Forensics</title>
+<meta name="description" content="디지털 포렌식을 공부하는 윤건우입니다. 2026 국가정보원 디지털포렌식챌린지 기술공모 부문 대상.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="윤건우 | Digital Forensics">
+<meta property="og:description" content="디지털 포렌식을 공부하는 윤건우입니다. 2026 국가정보원 디지털포렌식챌린지 기술공모 부문 대상.">
+<meta property="og:url" content="https://liiiqueur.github.io/">
+<link rel="canonical" href="https://liiiqueur.github.io/">
+<meta name="theme-color" content="#f4f1e8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f4f1e8'/%3E%3Ccircle cx='16' cy='16' r='9.5' fill='%23c9371f'/%3E%3C/svg%3E">
+<script>
+  (function (d, q) {
+    d.classList.add('js');
+    if (/[?&]still\b/.test(q)) { d.classList.add('still'); }
+    if (/[?&]theme=ink\b/.test(q)) { d.dataset.theme = 'ink'; }
+    else if (!/[?&](still|theme)\b/.test(q)) { try { if (localStorage.getItem('theme') === 'ink') { d.dataset.theme = 'ink'; } } catch (e) {} }   // 지난번에 고른 화면을 기억한다
+    var m = /[?&]vh=(\d+)/.exec(q);
+    if (m) { d.style.setProperty('--vh', m[1] + 'px'); }
+  })(document.documentElement, location.search);
+</script><link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500&family=Source+Serif+4:ital,opsz,wght@1,8..60,300..500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
+<style>
+/* 재료는 셋이다: 종이, 청먹(푸른 기가 도는 먹색), 인주. 낮과 밤에 한 벌씩 있다.
+   나머지 색은 먹을 종이에 섞어서 만든 것이다(OKLab 기준. 본문 86%, 덜 중요한 글자 68%, 작은 이름표 59%, 큰 장식 숫자 44%, 선 14%).
+   작은 글자에 쓰는 색은 바탕과의 대비가 4.5:1 을 넘는다(낮 4.80, 밤 5.15).
+   .flip 이 붙은 것(돋보기 안, 따라오는 카드, 막)은 언제나 반대쪽 벌을 쓴다.
+   .plane 이 붙은 넓은 면(띠, 연락처)은 언제나 남색이다. 밤 화면에서는 종이색으로 뒤집지 않고 한 단 밝은 남색을 쓴다(어두운 화면에서 넓고 밝은 면은 눈이 부시다) */
+:root, :root[data-theme="ink"] .flip {
+  --bg: #f4f1e8; --ink: #131a2e; --accent: #c9371f;
+  --text: #2d3445; --soft: #525765; --faint: #656a75; --ghost: #878a91; --line: #d0cfcc; --sel: #f0cbbc;
+}
+:root[data-theme="ink"], :root:not([data-theme="ink"]) .flip, .plane {
+  --bg: #0d1322; --ink: #ebe6da; --accent: #f0603f;
+  --text: #c7c5be; --soft: #9b9b9a; --faint: #868789; --ghost: #64676d; --line: #262c39; --sel: #3a262d;
+}
+:root[data-theme="ink"] .plane { --bg: #18213a; --text: #cac7c2; --soft: #a5a6a8; --faint: #93959a; --ghost: #707581; --line: #31394f; }
+:root {
+  --serif: 'Noto Serif KR', serif;
+  --ital: 'Source Serif 4', 'Noto Serif KR', serif;
+  --sans: 'Pretendard Variable', Pretendard, sans-serif;
+  --side: clamp(22px, 6vw, 104px);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --inout: cubic-bezier(0.76, 0, 0.24, 1);
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); scroll-behavior: smooth; overflow-x: hidden; overflow-x: clip; }
+html.locked { overflow: hidden; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 16.5px; line-height: 1.72; word-break: keep-all; overflow-wrap: break-word; -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
+p, h1, h2, h3, ul, ol { margin: 0; padding: 0; font-weight: inherit; font-size: inherit; }
+ul, ol { list-style: none; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+::selection { background: var(--sel); }
+:focus-visible { outline: 1px solid var(--accent); outline-offset: 5px; }
+.wrap { max-width: 1260px; margin: 0 auto; padding-left: var(--side); padding-right: var(--side); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.nb { white-space: nowrap; }
+.w { display: inline-block; white-space: nowrap; }
+.c { display: inline-block; }
+
+/* 밑줄이 왼쪽에서 그어지는 링크 */
+.u { position: relative; padding-bottom: 3px; }
+.u::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform 0.5s var(--ease); }
+.u:hover::after, .u:focus-visible::after { transform: scaleX(1); }
+[data-mag] { display: inline-block; transition: transform 0.6s var(--ease); }
+
+/* 1. 막: 여섯 조각이 차례로 올라가며 열린다 */
+.veil { position: fixed; inset: 0; z-index: 99; display: flex; pointer-events: none; }
+.veil::before { content: ''; position: absolute; inset: 0; background: var(--bg); animation: veil-out 0.01s 0.6s linear forwards; }   /* 조각 사이의 틈이 열리기 전에는 보이지 않게 */
+.veil i { flex: 1; margin-right: -1px; background: var(--bg); animation: slat 0.95s var(--inout) forwards; animation-delay: calc(0.6s + var(--k) * 75ms); }
+.veil span { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ink); font-family: var(--ital); font-style: italic; font-size: clamp(17px, 1.6vw, 22px); animation: veil-in 0.5s 0.05s ease both, veil-out 0.3s 0.55s ease forwards; }
+@keyframes slat { to { transform: translateY(-101%); } }
+@keyframes veil-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes veil-out { to { opacity: 0; } }
+
+/* 4. 읽은 만큼 차는 선, 마우스를 따라오는 고리(자리에 따라 낱말이 뜬다) */
+.prog { position: fixed; left: 0; top: 0; z-index: 80; width: 100%; height: 2px; background: var(--accent); transform: scaleX(var(--p, 0)); transform-origin: left; pointer-events: none; }
+.halo { position: fixed; left: 0; top: 0; z-index: 96; width: 38px; height: 38px; margin: -19px 0 0 -19px; display: grid; place-items: center; border: 1px solid var(--ink); border-radius: 50%; opacity: 0; pointer-events: none; transform: translate3d(var(--cx, -100px), var(--cy, -100px), 0) scale(var(--cs, 1)); transition: opacity 0.3s, border-color 0.3s, background-color 0.3s, width 0.35s var(--ease), height 0.35s var(--ease), margin 0.35s var(--ease); }
+.halo span { font-size: 12px; font-weight: 500; letter-spacing: -0.01em; color: var(--bg); white-space: nowrap; opacity: 0; transition: opacity 0.2s; }
+.halo.on { opacity: 0.4; }
+.halo.link { opacity: 0.95; border-color: var(--accent); }
+.halo.tag { width: 82px; height: 82px; margin: -41px 0 0 -41px; opacity: 1; background: var(--accent); border-color: var(--accent); }
+.halo.tag span { opacity: 1; }
+.halo.off { opacity: 0; }
+
+/* 16. 줄: 가는 선이 줄처럼 휜다. 스크립트가 선 자리에 그림(svg)을 얹고 원래 선은 감춘다 */
+.str { position: absolute; left: 0; top: -1px; width: 100%; height: 1px; overflow: visible; pointer-events: none; }
+.str.end { top: auto; bottom: -1px; }
+.str path { fill: none; stroke: var(--line); stroke-width: 1px; }
+.str .s1 { stroke: var(--ink); stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 0.7s var(--ease); }
+.has-str { position: relative; border-top-color: transparent !important; }
+.has-str-end { border-bottom-color: transparent !important; }
+
+/* 17. 첫 화면을 지나서 위로 스크롤하면 메뉴가 내려온다 */
+.bar { position: fixed; left: 0; right: 0; top: 0; z-index: 70; background: var(--bg); border-bottom: 1px solid var(--line); transform: translateY(-102%); visibility: hidden; transition: transform 0.55s var(--ease), visibility 0s 0.55s; }
+.bar.on { transform: none; visibility: visible; transition: transform 0.55s var(--ease); }
+.bar .top { padding-top: 13px; padding-bottom: 13px; }
+
+/* 18. 밤 화면에서는 마우스가 등불이 된다. 가까운 곳은 그대로 밝고 먼 곳은 어두워진다 */
+.lamp { position: fixed; inset: 0; z-index: 90; pointer-events: none; opacity: 0; transition: opacity 0.9s ease;
+  background: radial-gradient(circle at var(--lx, 50%) var(--ly, 38%), rgba(4, 7, 16, 0) 0, rgba(4, 7, 16, 0) calc(var(--lr, 3000px) * 0.4), rgba(4, 7, 16, 0.46) var(--lr, 3000px), rgba(4, 7, 16, 0.5) 100%); }
+:root[data-theme="ink"] .lamp { opacity: 1; }
+
+/* 첫 화면: 표지처럼. 11. 제자리에 붙어 있고 본문이 그 위로 올라온다 */
+.stack { position: relative; z-index: 1; }
+.hero { position: relative; background: var(--bg); }
+@media (min-height: 600px) { .hero { position: sticky; top: 0; z-index: 1; } }
+.hero-in { display: flex; flex-direction: column; min-height: 100vh; min-height: var(--vh, 100svh); transform-origin: 50% 38%; transform: translateY(calc(var(--hp, 0) * -5vh)) scale(calc(1 - var(--hp, 0) * 0.07)); opacity: calc(1 - var(--hp, 0) * 1.2); }
+.top { display: flex; justify-content: space-between; align-items: center; padding-top: 30px; }
+.me { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+.me span { margin-left: 10px; font-weight: 400; color: var(--soft); }
+.top nav { display: flex; align-items: center; gap: 30px; font-size: 14.5px; color: var(--soft); }
+.top nav a { transition: color 0.3s; }
+.top nav a:hover { color: var(--ink); }
+/* 10. 낮과 밤을 바꾸는 단추 */
+.mode { width: 30px; height: 30px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; transition: border-color 0.3s, transform 0.6s var(--ease); }
+.mode:hover { border-color: var(--ink); }
+.mode i { width: 12px; height: 12px; border: 1px solid var(--ink); border-radius: 50%; background: linear-gradient(90deg, var(--ink) 50%, transparent 50%); transition: transform 0.8s var(--ease); }
+:root[data-theme="ink"] .mode i { transform: rotate(180deg); }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
+.mid { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 64px 0 72px; }
+.say { position: relative; }
+.eyebrow { margin-bottom: clamp(18px, 2.2vw, 30px); font-family: var(--ital); font-style: italic; font-weight: 400; font-size: clamp(17px, 1.5vw, 21px); color: var(--soft); }
+.hero h1 { font-family: var(--serif); font-weight: 300; font-size: clamp(27px, 5.05vw, 76px); line-height: 1.36; letter-spacing: -0.04em; text-wrap: balance; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.hero h1 em { font-style: normal; color: var(--accent); }
+.ln { display: block; overflow: hidden; }
+.ln > span { display: block; animation: rise 1.2s 0.9s var(--ease) both; }
+.ln:nth-child(2) > span { animation-delay: 1.02s; }
+@keyframes rise { from { transform: translateY(100%); opacity: 0; } }
+/* 1. 스크립트가 켜져 있으면 줄 대신 글자 하나씩 올린다 */
+html.js .ln > span { animation: none; }
+html.js .say h1 .c { opacity: 0; transform: translateY(0.9em) rotate(6deg); transform-origin: left bottom; }
+html.js .say h1.go .c { opacity: 1; transform: none; transition: opacity 0.7s ease, transform 1.05s var(--ease); transition-delay: calc(var(--i) * 34ms + 1.05s); }
+.base { display: flex; justify-content: space-between; align-items: baseline; gap: 12px 40px; flex-wrap: wrap; padding: 20px 0 32px; border-top: 1px solid var(--line); font-size: 14.5px; color: var(--soft); animation: fade 1.2s 1.8s ease both; }
+@keyframes fade { from { opacity: 0; } }
+.note { display: inline-flex; align-items: baseline; gap: 10px; color: var(--ink); text-wrap: balance; }
+.note i { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); transform: translateY(-2px); }
+.cue { display: none; align-items: center; gap: 12px; font-family: var(--ital); font-style: italic; font-size: 14px; color: var(--faint); }
+.cue i { position: relative; width: 44px; height: 1px; background: var(--line); overflow: hidden; }
+.cue i::after { content: ''; position: absolute; inset: 0; background: var(--ink); animation: cue 2.4s var(--inout) infinite; }
+@keyframes cue { 0% { transform: translateX(-101%); } 55%, 100% { transform: translateX(101%); } }
+@media (min-width: 1100px) { .cue { display: inline-flex; } }
+
+/* 2. 돋보기: 첫 화면을 반대 색으로 한 벌 더 겹쳐 두고, 마우스 자리만 둥글게 보여 준다. 누르면 전체가 뒤집힌다 */
+.alt { position: absolute; inset: 0; z-index: 2; background: var(--bg); color: var(--ink); pointer-events: none; clip-path: circle(var(--r, 0px) at var(--x, 50%) var(--y, 50%)); }
+.alt .base { animation: none; }
+.alt .eyebrow { font-family: var(--serif); font-style: normal; font-weight: 300; }
+.alt h1 { font-family: var(--ital); font-style: italic; font-weight: 300; letter-spacing: -0.025em; }
+
+/* 3. 돌아가는 대상 표시. 잡아서 끌면 따라오고 놓으면 튕겨 돌아간다 */
+.seal { position: absolute; right: 0; top: -22px; display: block; width: clamp(112px, 10.4vw, 150px); aspect-ratio: 1; color: var(--ink); cursor: grab; touch-action: none; user-select: none; -webkit-user-drag: none; animation: fade 1.2s 2.1s ease both; }
+.seal.drag { cursor: grabbing; }
+.seal svg { display: block; width: 100%; height: 100%; animation: spin 38s linear infinite; }
+html.js .seal svg { animation: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.seal text { font-family: var(--sans); font-size: 7.1px; font-weight: 500; fill: currentColor; }
+.seal b { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--serif); font-weight: 400; font-size: clamp(18px, 1.65vw, 24px); letter-spacing: -0.03em; color: var(--accent); transition: transform 0.5s var(--ease); }
+.seal:hover b, .seal.drag b { transform: scale(1.14); }
+
+/* 본문은 첫 화면 위로 올라오는 한 장이다 */
+main { position: relative; z-index: 3; background: var(--bg); box-shadow: 0 -1px 0 var(--line), 0 -46px 90px -56px rgba(0, 0, 0, calc(var(--hp, 0) * 0.34)); padding-bottom: clamp(72px, 9vw, 150px); }
+
+/* 5. 스크롤에 맞춰 낱말이 진해지는 문단. 중요한 낱말에는 밑줄이 그어진다 */
+.claim { padding-top: clamp(84px, 10vw, 168px); }
+.claim p { max-width: 22em; font-family: var(--serif); font-weight: 300; font-size: clamp(22px, 3.1vw, 46px); line-height: 1.5; letter-spacing: -0.04em; }
+.claim em { font-style: normal; }
+html:not(.js) .claim em { background: linear-gradient(var(--accent), var(--accent)) no-repeat 0 94% / 100% 1.5px; }   /* 스크립트가 꺼져 있으면 밑줄이 처음부터 그어져 있다 */
+html.js .claim .wd { opacity: 0.16; transition: opacity 0.6s ease; }
+html.js .claim .wd.lit { opacity: 1; }
+.claim .wd.key { background: linear-gradient(var(--accent), var(--accent)) no-repeat 0 94% / 100% 1.5px; }
+html.js .claim .wd.key { background-size: 0% 1.5px; transition: opacity 0.6s ease, background-size 1s var(--ease) 0.25s; }
+html.js .claim .wd.key.lit { background-size: 100% 1.5px; }
+
+/* 구역: 왼쪽에 이름표가 붙어 따라오고, 오른쪽에 내용 */
+.sec { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); column-gap: 40px; padding-top: clamp(84px, 10vw, 168px); }
+.label { position: sticky; top: 34px; align-self: start; }
+.label h2 { font-family: var(--ital); font-style: italic; font-weight: 400; font-size: clamp(21px, 1.9vw, 27px); line-height: 1.2; letter-spacing: -0.01em; }
+.label p { margin-top: 8px; font-size: 13.5px; color: var(--faint); }
+
+/* 숫자판: 숫자가 세로로 굴러서 바뀐다 (7. 수상 연도, 12. 프로젝트 순번) */
+.od { display: inline-flex; height: 1em; line-height: 1; overflow: hidden; vertical-align: top; }
+.od .col { display: block; transition: transform 1.8s var(--ease); transition-delay: calc(var(--k, 0) * 120ms + 0.1s); }
+.od .col i { display: block; height: 1em; font-style: normal; }
+html.js .rv.in .od .col { transform: translateY(calc(var(--d) * -1em)); }
+.spy .od { vertical-align: -0.12em; color: var(--ink); }
+.spy .od .col { transform: translateY(calc(var(--d) * -1em)); transition: transform 0.7s var(--ease); transition-delay: 0s; }
+
+/* 프로젝트. 올린 줄만 남고 나머지는 흐려진다. 누르면 그 줄이 화면 전체로 펼쳐진다 */
+.work li { position: relative; border-top: 1px solid var(--line); transition: opacity 0.45s ease; }
+.work li:last-child { border-bottom: 1px solid var(--line); }
+.work li::before { content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: var(--ink); transform: scaleX(0); transform-origin: left; transition: transform 0.7s var(--ease); }
+.work li:hover::before, .work li:focus-within::before, .work li.active::before { transform: scaleX(1); }
+/* 줄이 얹힌 뒤에는 진해지는 선도 줄이 맡는다 */
+.work li.has-str::before { display: none; }
+.work li:hover > .str:not(.end) .s1, .work li:focus-within > .str:not(.end) .s1, .work li.active > .str:not(.end) .s1, .work li.peeked > .str:not(.end) .s1 { stroke-dashoffset: 0; }
+.work a { display: block; padding: 34px 0 40px; }
+.work .meta { display: flex; justify-content: space-between; gap: 20px; font-size: 13.5px; color: var(--faint); }
+.work .meta i { margin-right: 12px; font-family: var(--ital); font-style: italic; font-size: 15px; color: var(--soft); }
+.work h3 { margin-top: 12px; font-family: var(--serif); font-weight: 400; font-size: clamp(22px, 2.45vw, 35px); line-height: 1.4; letter-spacing: -0.04em; text-wrap: balance; transition: transform 0.6s var(--ease); }
+.work a:hover h3 { transform: translateX(10px); }
+.work h3 .go { display: inline-block; margin-left: 0.4em; font-family: var(--ital); font-size: 0.8em; color: var(--accent); opacity: 0; transform: translate(-8px, 6px); transition: opacity 0.4s, transform 0.5s var(--ease); }
+.work a:hover .go, .work a:focus-visible .go, .work li.active .go { opacity: 1; transform: none; }
+.work p { margin-top: 14px; max-width: 36em; color: var(--text); text-wrap: pretty; }   /* pretty: 마지막 줄에 낱말 하나만 남지 않게 줄을 나눈다(지원하는 브라우저에서) */
+.work .facts { margin-top: 14px; font-size: 14px; color: var(--soft); }
+.work .facts b { font-weight: 600; color: var(--ink); }
+/* 6. 마우스를 따라오는 카드 */
+.peek { position: fixed; left: 0; top: 0; z-index: 60; width: 248px; padding: 22px 24px 20px; background: var(--bg); color: var(--ink); pointer-events: none; opacity: 0; transform: translate3d(var(--px, 0px), var(--py, 0px), 0) rotate(var(--pr, 0deg)) scale(var(--ps, 0.6)); transform-origin: 0 0; transition: opacity 0.25s; }
+.peek.on { opacity: 1; }
+.peek b { display: block; font-family: var(--serif); font-weight: 300; font-size: 58px; line-height: 1.08; letter-spacing: -0.04em; white-space: nowrap; }
+.peek span { display: block; margin-top: 10px; font-size: 13px; color: var(--soft); }
+.peek i { position: absolute; right: 18px; top: 16px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+
+/* 수상. 대상은 한 줄 전체를 쓰고, 나머지는 그 아래에 나란히 선다 */
+.awards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 40px; }
+.awards li { padding: 24px 0 40px; border-top: 1px solid var(--line); }
+.awards .best { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 14px 40px; padding: 30px 0 60px; }
+.awards .best .yr { margin-left: -0.04em; font-size: clamp(76px, 11.4vw, 168px); letter-spacing: -0.05em; }
+.awards .best .what { padding-bottom: clamp(4px, 1vw, 16px); }
+.awards .best .grade { margin-top: 0; font-size: clamp(30px, 3.5vw, 50px); }
+/* 연도가 다 굴러 올라온 뒤에 인주색 점이 도장처럼 찍힌다 */
+html.js .awards .best .grade::after { transform: scale(0); transition: transform 0.6s cubic-bezier(0.3, 1.7, 0.5, 1) 1.7s; }
+html.js .awards .best.in .grade::after { transform: scale(1); }
+.awards .yr { font-family: var(--serif); font-weight: 300; font-size: clamp(30px, 3.3vw, 48px); line-height: 1; letter-spacing: -0.02em; color: var(--ghost); }
+.awards .grade { margin-top: 16px; font-family: var(--serif); font-weight: 400; font-size: clamp(23px, 2.3vw, 33px); line-height: 1.3; letter-spacing: -0.03em; }
+.awards .best .grade::after { content: ''; display: inline-block; width: 6px; height: 6px; margin-left: 10px; border-radius: 50%; background: var(--accent); vertical-align: 0.55em; }
+.awards .best .yr { color: var(--ink); }
+.awards p { margin-top: 10px; font-size: 14.5px; line-height: 1.62; color: var(--soft); }
+
+/* 13. 교육, 자격: 올리거나 누르면 굴러서 뒷면(기관과 날짜)이 나온다 */
+.lists { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px 40px; }
+.lists h3 { padding-bottom: 14px; font-size: 13.5px; color: var(--faint); }
+.lists li { height: 2.05em; overflow: hidden; font-family: var(--serif); font-weight: 400; font-size: clamp(17px, 1.5vw, 20.5px); line-height: 2.05; letter-spacing: -0.03em; cursor: default; }
+.lists .roll { display: block; transition: transform 0.65s var(--ease); }
+.lists .fa, .lists .fb { display: block; height: 2.05em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lists .fb { color: var(--accent); }
+.lists small { margin-left: 10px; font-family: var(--sans); font-size: 13px; letter-spacing: 0; color: var(--faint); }
+.lists li:hover .roll, .lists li:focus-visible .roll, .lists li.flipped .roll { transform: translateY(-50%); }
+.hint { margin-top: 26px; font-size: 13px; color: var(--faint); }
+.hint .t { display: none; }
+@media (hover: none) { .hint .m { display: none; } .hint .t { display: inline; } }
+
+/* 8. 공부한 주제가 흐르는 띠. 스크롤 속도에 따라 빨라지고 기울며, 잡아서 끌 수 있다 */
+.tape { display: block; overflow: hidden; margin-top: clamp(84px, 10vw, 168px); padding: clamp(16px, 2vw, 28px) 0 clamp(20px, 2.4vw, 34px); background: var(--bg); color: var(--ink); white-space: nowrap; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-drag: none; }
+.tape.drag { cursor: grabbing; }
+.run { display: inline-flex; will-change: transform; animation: tape 70s linear infinite; }
+html.js .run { animation: none; }
+@keyframes tape { to { transform: translateX(-50%); } }
+.run span { display: inline-flex; align-items: center; font-family: var(--serif); font-weight: 300; font-size: clamp(38px, 6.6vw, 100px); line-height: 1.2; letter-spacing: -0.045em; }
+.run span:nth-child(even) { font-family: var(--ital); font-style: italic; letter-spacing: -0.02em; color: transparent; -webkit-text-stroke: 1px var(--ink); }
+.run span::after { content: ''; flex: none; width: 0.13em; height: 0.13em; margin: 0 0.42em; border-radius: 50%; background: var(--accent); }
+/* 낱말에 올리면 색이 찬다 */
+@media (hover: hover) {
+  .run span { transition: color 0.4s ease; }
+  .run span:nth-child(odd):hover { color: var(--accent); }
+  .run span:nth-child(even):hover { color: var(--ink); }
+}
+.tape-note { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 24px; padding-top: 16px; font-size: 14px; color: var(--soft); }
+.tape-note a { color: var(--ink); }
+
+/* 14. 끝: 본문이 걷히면서 밑에 있던 연락처가 드러난다. 9. 메일 주소가 물결친다 */
+.contact { position: sticky; bottom: 0; z-index: 0; background: var(--bg); color: var(--ink); }
+.contact-in { padding-top: clamp(72px, 9vw, 140px); padding-bottom: 36px; transform-origin: 50% 100%; transform: scale(calc(0.93 + var(--fp, 1) * 0.07)); opacity: calc(0.15 + var(--fp, 1) * 0.85); }
+.contact h2 { font-family: var(--ital); font-style: italic; font-weight: 400; font-size: clamp(21px, 1.9vw, 27px); color: var(--soft); }
+.mailrow { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 28px; margin-top: clamp(16px, 2vw, 28px); }
+.mail { font-family: var(--serif); font-weight: 300; font-size: clamp(23px, 4.3vw, 62px); line-height: 1.3; letter-spacing: -0.035em; overflow-wrap: anywhere; transition: color 0.35s; }
+.mail:hover { color: var(--accent); }
+.mail:hover .c { animation: hop 0.75s var(--ease) both; animation-delay: calc(var(--i) * 22ms); }
+@keyframes hop { 35% { transform: translateY(-0.2em); } }
+.copy { position: relative; padding: 8px 16px; border: 1px solid var(--line); border-radius: 999px; font-size: 13.5px; color: var(--soft); transition: border-color 0.3s, color 0.3s, background-color 0.3s; }
+.copy:hover { border-color: var(--ink); color: var(--ink); }
+.copy.done { border-color: var(--accent); background: var(--accent); color: var(--bg); }
+.spark { position: fixed; left: 0; top: 0; z-index: 97; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: var(--accent); pointer-events: none; }
+.links { display: flex; flex-wrap: wrap; gap: 10px 32px; margin-top: clamp(28px, 3vw, 44px); font-size: 15px; color: var(--soft); }
+.links a { transition: color 0.3s; }
+.links a:hover { color: var(--ink); }
+.foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 20px; margin-top: clamp(56px, 7vw, 104px); padding-top: 18px; border-top: 1px solid var(--line); font-size: 13px; color: var(--faint); }
+
+/* 15. 프로젝트 상세: 누른 줄의 자리에서 화면 전체로 펼쳐진다 */
+html.js .cases { display: none; }
+.cases { padding-top: clamp(84px, 10vw, 168px); }
+.cases .case + .case { margin-top: 96px; padding-top: 64px; border-top: 1px solid var(--line); }
+.sheet { position: fixed; inset: 0; z-index: 85; background: var(--bg); color: var(--ink); overflow-y: auto; overscroll-behavior: contain; visibility: hidden; pointer-events: none; clip-path: inset(var(--it, 45%) var(--ir, 0px) var(--ib, 45%) var(--il, 0px)); transition: clip-path 0.85s var(--inout), visibility 0s 0.85s; }
+.sheet.open { visibility: visible; pointer-events: auto; clip-path: inset(0px 0px 0px 0px); transition: clip-path 0.85s var(--inout); }
+.sheet-bar { position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 20px var(--side); background: var(--bg); border-bottom: 1px solid var(--line); font-size: 14.5px; color: var(--soft); }
+.sheet-bar button { padding: 4px 0; transition: color 0.3s; }
+.sheet-bar button:hover { color: var(--ink); }
+.sheet-bar .where { display: flex; align-items: center; gap: 22px; }
+.sheet-bar .idx { font-family: var(--ital); font-style: italic; font-size: 16px; color: var(--ink); }
+.sheet-body { max-width: 1100px; margin: 0 auto; padding: clamp(44px, 7vw, 104px) var(--side) clamp(80px, 10vw, 150px); transition: opacity 0.25s ease; }
+.sheet-body.swap { opacity: 0; }
+html.js .sheet-body > * { opacity: 0; transform: translateY(24px); transition: opacity 0.7s ease, transform 0.95s var(--ease); transition-delay: calc(var(--n, 0) * 60ms + 0.5s); }
+html.js .sheet.open .sheet-body > * { opacity: 1; transform: none; }
+.kicker { font-size: 13.5px; color: var(--faint); }
+.kicker i { margin-right: 12px; font-family: var(--ital); font-style: italic; font-size: 15px; color: var(--soft); }
+.case-title { margin-top: 14px; font-family: var(--serif); font-weight: 300; font-size: clamp(27px, 4.3vw, 58px); line-height: 1.34; letter-spacing: -0.04em; text-wrap: balance; }
+.lead { margin-top: 24px; max-width: 34em; font-size: clamp(17px, 1.45vw, 19.5px); color: var(--text); text-wrap: pretty; }
+.nums { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 28px; margin-top: clamp(40px, 5vw, 72px); border-top: 1px solid var(--line); }
+.nums.two { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 520px; }
+.nums div { padding-top: 22px; }
+.nums b { display: block; font-family: var(--serif); font-weight: 300; font-size: clamp(28px, 3.6vw, 52px); line-height: 1.05; letter-spacing: -0.04em; white-space: nowrap; }
+.nums span { display: block; margin-top: 8px; font-size: 13.5px; color: var(--soft); }
+.part { margin-top: clamp(40px, 5vw, 68px); font-family: var(--ital); font-style: italic; font-weight: 400; font-size: 21px; color: var(--soft); }
+.part + p { margin-top: 12px; }
+.case p, .sheet-body p { max-width: 36em; color: var(--text); text-wrap: pretty; }
+.case p + p, .sheet-body p + p { margin-top: 12px; }
+/* 19. 처리 과정: 한 줄로 그린다. 점 하나가 선을 따라 흐르고, 점이 지나는 단계의 이름이 잠깐 켜진다 */
+.flow { --t: 7s; position: relative; display: grid; grid-template-columns: repeat(var(--steps, 5), minmax(0, 1fr)); margin-top: 36px; border-top: 1px solid var(--line); counter-reset: step; }
+.flow::after { content: ''; position: absolute; left: 0; top: -4px; width: 7px; height: 7px; margin-left: -3px; border-radius: 50%; background: var(--accent); animation: flow-x var(--t) linear infinite; }
+@keyframes flow-x { 0% { left: 0; opacity: 0; } 3%, 96% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
+@keyframes flow-y { 0% { top: 0; opacity: 0; } 3%, 96% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
+@keyframes flow-lit { 0%, 9% { color: var(--accent); } 17%, 100% { color: var(--ink); } }
+.flow li { position: relative; padding: 20px 22px 0 0; counter-increment: step; }
+.flow li::before { content: counter(step); display: block; margin-bottom: 6px; font-family: var(--ital); font-style: italic; font-size: 15px; line-height: 1.4; color: var(--faint); }
+.flow li::after { content: ''; position: absolute; left: 0; top: -4px; width: 1px; height: 7px; background: var(--ink); }
+.flow b { display: block; font-family: var(--serif); font-weight: 400; font-size: clamp(17px, 1.5vw, 20.5px); line-height: 1.45; letter-spacing: -0.03em; animation: flow-lit var(--t) linear infinite; animation-delay: calc(var(--k, 0) * var(--t) / var(--steps, 5)); }
+.flow span { display: block; margin-top: 4px; font-size: 13.5px; line-height: 1.55; color: var(--soft); }
+.outs { display: flex; flex-wrap: wrap; gap: 10px 28px; margin-top: 18px; font-size: 15px; }
+.outs a { color: var(--ink); border-bottom: 1px solid var(--faint); transition: color 0.3s, border-color 0.3s; }
+.outs a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* 화면에 들어올 때 천천히 떠오른다 */
+html.js .rv { opacity: 0; transform: translateY(18px); transition: opacity 1s ease, transform 1.1s var(--ease); transition-delay: calc(var(--i, 0) * 90ms); }
+html.js .rv.in { opacity: 1; transform: none; }
+/* 프로젝트에 올리면 나머지 줄이 흐려진다. 다 떠오른 뒤(.seen)에는 빨리 반응하게 한다 */
+html.js .work li.seen { transition: opacity 0.45s ease; transition-delay: 0s; }
+@media (hover: hover) { html.js .work:hover li.rv.in:not(:hover) { opacity: 0.32; } }
+html.js .work.spying li.rv.in:not(.active) { opacity: 0.45; }
+
+/* ?still : 움직임 없이 다 펼친 모습. 캡처할 때 쓴다 */
+html.still .veil { display: none; }
+html.still .base, html.still .seal, html.still .ln > span, html.still .cue i::after { animation: none; }
+html.still .say h1 .c { opacity: 1 !important; transform: none !important; transition: none !important; }
+html.still .rv { opacity: 1; transform: none; transition: none; }
+html.still .od .col, html.still .lists .roll, html.still .peek { transition: none; }
+html.still .claim .wd { opacity: 1; transition: none; background-size: 100% 1.5px; }
+html.still .sheet, html.still .sheet-body > *, html.still .bar, html.still .lamp, html.still .str .s1 { transition: none; }
+html.still .lamp { display: none; }   /* 긴 창으로 찍으면 등불이 아래쪽을 어둡게 덮는다. &lamp= 을 줬을 때만 켠다 */
+html.still .awards .best .grade::after { transform: scale(1); transition: none; }
+html.still .flow::after { animation: none; left: calc(100% * 2 / var(--steps, 5)); }
+html.still .flow b { animation: none; }
+html.still .flow li:nth-child(3) b { color: var(--accent); }
+html .work.peeking li:not(.peeked) { opacity: 0.32; }
+.work li.peeked::before { transform: scaleX(1); }
+.work li.peeked h3 { transform: translateX(10px); }
+.work li.peeked .go { opacity: 1; transform: none; }
+
+@media (max-width: 860px) {
+  .top { padding-top: 20px; }
+  .top nav { gap: 16px; }
+  .me span { display: none; }
+  .mid { padding: 48px 0 56px; }
+  .hero h1 { line-height: 1.42; }
+  .seal { position: relative; right: auto; top: auto; margin-top: 34px; width: 108px; }
+  .base { padding-bottom: 24px; }
+  .sec { grid-template-columns: minmax(0, 1fr); row-gap: 26px; }
+  .label { position: static; display: flex; justify-content: space-between; align-items: baseline; }
+  .label p { margin-top: 0; }
+  .work a { padding: 26px 0 30px; }
+  .work a:hover h3 { transform: none; }
+  .awards, .lists { grid-template-columns: minmax(0, 1fr); }
+  .awards li { padding: 22px 0 30px; }
+  .awards .best { display: block; padding: 22px 0 34px; }
+  .awards .best .what { padding: 0; margin-top: 16px; }
+  .nums { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .nums div { padding-bottom: 8px; }
+  .sheet-bar { padding-top: 14px; padding-bottom: 14px; }
+  .bar .top { padding-top: 10px; padding-bottom: 10px; }
+  /* 처리 과정은 세로로 선다 */
+  .flow { grid-template-columns: minmax(0, 1fr); grid-auto-rows: 1fr; border-top: 0; border-left: 1px solid var(--line); }
+  .flow::after { left: -1px; top: 0; margin: -3px 0 0 -3px; animation-name: flow-y; }
+  .flow li { display: grid; grid-template-columns: 1.7em minmax(0, 1fr); align-content: start; padding: 0 0 20px 20px; }
+  .flow li:last-child { padding-bottom: 2px; }
+  .flow li::before { grid-row: 1 / span 2; margin: 0; line-height: 1.75; }
+  .flow li::after { left: -4px; top: 0.82em; width: 7px; height: 1px; }
+  .flow b, .flow span { grid-column: 2; }
+  html.still .flow::after { left: -1px; top: calc(100% * 2 / var(--steps, 5)); }
+}
+@media (min-width: 861px) and (max-width: 1080px) { .awards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .veil { display: none; }
+  .ln > span, .base, .seal, .seal svg, .run, .cue i::after { animation: none; }
+  html.js .say h1 .c { opacity: 1; transform: none; transition: none; }
+  html.js .rv { opacity: 1; transform: none; transition: none; }
+  html.js .claim .wd { opacity: 1; background-size: 100% 1.5px; }
+  .od .col, .lists .roll, .sheet, html.js .sheet-body > * { transition: none; }
+  .u::after, .work li, .work li::before, .work h3, .work h3 .go, [data-mag] { transition: none; }
+  .mail:hover .c { animation: none; }
+  .hero-in, .contact-in { transform: none; opacity: 1; }
+  .bar, .lamp, .str .s1, .run span { transition: none; }
+  html.js .awards .best .grade::after { transform: scale(1); transition: none; }
+  .flow::after { display: none; }
+  .flow b { animation: none; }
+}
+</style>
+</head>
+<body>
+<div class="veil flip" aria-hidden="true"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i><i style="--k:3"></i><i style="--k:4"></i><i style="--k:5"></i><span>Yun Geonwoo, Portfolio</span></div>
+<div class="prog" aria-hidden="true"></div>
+<div class="halo" aria-hidden="true"><span></span></div>
+<div class="peek flip" aria-hidden="true"><i></i><b></b><span></span></div>
+<div class="lamp" aria-hidden="true"></div>
+<div class="bar">
+  <div class="top wrap">
+    <a class="me" href="#top">윤건우<span>Yun Geonwoo</span></a>
+    <nav aria-label="바로 가기">
+      <a class="u" href="#work">Work</a><a class="u" href="#awards">Awards</a><a class="u" href="#contact">Contact</a>
+      <button class="mode" type="button" aria-label="밤 화면으로 바꾸기" aria-pressed="false"><i></i></button>
+    </nav>
+  </div>
+</div>
+
+<div id="top"></div>
+<div class="stack">
+<header class="hero">
+  <div class="hero-in wrap">
+    <div class="top">
+      <a class="me" href="#top" data-mag>윤건우<span>Yun Geonwoo</span></a>
+      <nav>
+        <a class="u" href="#work" data-mag>Work</a><a class="u" href="#awards" data-mag>Awards</a><a class="u" href="#contact" data-mag>Contact</a>
+        <button class="mode" type="button" aria-label="밤 화면으로 바꾸기" aria-pressed="false" data-mag><i></i></button>
+      </nav>
+    </div>
+    <div class="mid">
+      <div class="say">
+        <p class="eyebrow" data-alt="디지털 포렌식">Digital Forensics</p>
+        <h1 aria-label="디지털 포렌식을 공부하는 윤건우입니다."><span class="ln" aria-hidden="true"><span><em>디지털 </em><span class="nb"><em>포렌식</em>을</span></span></span><span class="ln" aria-hidden="true"><span>공부하는 윤건우입니다.</span></span></h1>
+        <p class="sr" lang="en">I&#39;m Yun Geonwoo. I study digital forensics.</p>        <template class="say-en"><span class="ln"><span>I&#39;m Yun Geonwoo.</span></span><span class="ln"><span>I study <em>digital </em><span class="nb"><em>forensics</em>.</span></span></span></template>
+        <a class="seal" href="#awards" draggable="false" data-cursor="잡아 보세요" aria-label="2026 디지털포렌식챌린지 기술공모 부문 대상. 수상 구역으로 가기">
+          <svg viewBox="0 0 100 100" aria-hidden="true"><defs><path id="orbit" d="M50,50 m-41,0 a41,41 0 1,1 82,0 a41,41 0 1,1 -82,0"/></defs><text><textPath href="#orbit" textLength="250" lengthAdjust="spacing">디지털포렌식챌린지 2026 · 기술공모 부문 · 국가정보원 ·</textPath></text></svg>
+          <b>대상</b>
+        </a>
+      </div>
+    </div>
+    <div class="base">
+      <span>가천대학교 스마트보안전공</span>
+      <span class="cue" aria-hidden="true">scroll<i></i></span>
+      <a class="note" href="#awards"><i></i><span class="u">2026 국가정보원 디지털포렌식챌린지 기술공모 부문 대상</span></a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="claim wrap">
+    <p>국가정보원이 주최한 디지털포렌식챌린지 2026 기술공모 부문에서 <em>대상을</em> 받았습니다. 디스크, 데이터베이스, 윈도우 아티팩트, 모바일 포렌식을 주제로 블로그에 글 <em>21편을</em> 썼습니다.</p>
+  </section>
+
+  <a class="tape plane" href="https://forliq.tistory.com" target="_blank" rel="noopener" draggable="false" data-cursor="끌어 보세요" aria-label="블로그 디지털 포렌식 생존일지. 글 21편">
+    <span class="run" aria-hidden="true"><span>Jumplist</span><span>Thumbcache</span><span>UserAssist</span><span>MBR</span><span>GPT</span><span>FAT32</span><span>SQL Server</span><span>iOS</span>
+<span>Jumplist</span><span>Thumbcache</span><span>UserAssist</span><span>MBR</span><span>GPT</span><span>FAT32</span><span>SQL Server</span><span>iOS</span>
+<span>Jumplist</span><span>Thumbcache</span><span>UserAssist</span><span>MBR</span><span>GPT</span><span>FAT32</span><span>SQL Server</span><span>iOS</span>
+<span>Jumplist</span><span>Thumbcache</span><span>UserAssist</span><span>MBR</span><span>GPT</span><span>FAT32</span><span>SQL Server</span><span>iOS</span>
+    </span>
+  </a>
+  <div class="wrap tape-note"><span>블로그에 글로 정리한 것들</span><a class="u" href="https://forliq.tistory.com" target="_blank" rel="noopener">디지털 포렌식 생존일지, 글 21편 ↗</a></div>
+
+  <div class="wrap">
+    <section class="sec" id="work">
+      <div class="label rv"><h2>Selected Work</h2><p>프로젝트 <span class="spy">01</span> / 03</p></div>
+      <ol class="work">
+        <li class="rv" data-fig="90%" data-cap="정확도"><a href="#hanium-2024-secure-coding">
+          <div class="meta"><span><i>01</i>2024년 한이음 ICT멘토링</span><span>2024</span></div>
+          <h3>AI 기반의 소스 및 바이너리 시큐어 코딩 점검 도구<span class="go" aria-hidden="true">↗</span></h3>
+          <p>C 코드의 취약점을 LLVM IR과 LSTM으로 탐지해 웹과 PDF 보고서로 보여 줍니다.</p>
+          <div class="facts">5인 팀 · 웹 개발 담당 · 정확도 <b data-count="90" data-unit="%">90%</b></div>
+        </a></li>
+        <li class="rv" style="--i: 1" data-fig="94.55%" data-cap="재현율"><a href="#ai-security-2023-swat-ids">
+          <div class="meta"><span><i>02</i>2023 AI보안 기술개발 교육과정 네트워크반</span><span>2023</span></div>
+          <h3>생성모델(GAN)을 활용한 <span class="nb">침입 탐지 모델</span> 개선 프로세스<span class="go" aria-hidden="true">↗</span></h3>
+          <p>예측에 실패한 공격 데이터를 WGAN-GP로 증강해 침입 탐지 모델을 재학습합니다.</p>
+          <div class="facts">4인 팀 · XSS 데이터 전처리, 생성 데이터 검증 담당 · 재현율 <b data-count="94.55" data-unit="%">94.55%</b></div>
+        </a></li>
+        <li class="rv" style="--i: 2" data-fig="6인" data-cap="팀으로 해커톤에 참가"><a href="#kisia-hackathon-2023-masking">
+          <div class="meta"><span><i>03</i>제1회 KISIA 정보보호 해커톤</span><span>2023</span></div>
+          <h3>개인정보 선택적 마스킹 어플리케이션<span class="go" aria-hidden="true">↗</span></h3>
+          <p>사진과 영상에서 얼굴과 글자를 인식하고, 선택한 부분만 마스킹합니다.</p>
+          <div class="facts">6인 팀 · 블러 처리 담당</div>
+        </a></li>
+      </ol>
+    </section>
+
+    <section class="sec" id="awards">
+      <div class="label rv"><h2>Awards</h2><p>수상 4</p></div>
+      <ul class="awards">
+        <li class="best rv"><div class="yr" data-roll>2026</div><div class="what"><div class="grade">대상</div><p>디지털포렌식챌린지 기술공모 부문<br>국가정보원</p></div></li>
+        <li class="rv"><div class="yr" data-roll>2024</div><div class="grade">3위</div><p>Payload Welcome CTF<br>가천대학교 Payload</p></li>
+        <li class="rv" style="--i: 1"><div class="yr" data-roll>2024</div><div class="grade">입선</div><p>한이음 ICT멘토링 공모전<br>한국정보산업연합회</p></li>
+        <li class="rv" style="--i: 2"><div class="yr" data-roll>2023</div><div class="grade">우수상</div><p>AI보안 기술개발 교육과정<br>한국정보보호산업협회</p></li>
+      </ul>
+    </section>
+
+    <section class="sec" id="study">
+      <div class="label rv"><h2>Education</h2><p>교육과 자격</p></div>
+      <div>
+        <div class="lists">
+          <div class="rv">
+            <h3>교육</h3>
+            <ul>
+              <li tabindex="0"><span class="roll"><span class="fa">K-Shield 주니어 기초 과정<small>2026 · 80시간</small></span><span class="fb">한국인터넷진흥원<small>2026-03-09 – 06-30</small></span></span></li>
+              <li tabindex="0"><span class="roll"><span class="fa">침해사고 대응훈련 6개 과정<small>2025 · 140시간</small></span><span class="fb">한국인터넷진흥원<small>2025-10-29 – 12-09</small></span></span></li>
+              <li tabindex="0"><span class="roll"><span class="fa">화이트햇 스쿨 1기<small>2023 – 2024</small></span><span class="fb">한국정보기술연구원<small>2023-09-01 – 2024-03-22</small></span></span></li>
+              <li tabindex="0"><span class="roll"><span class="fa">AI보안 기술개발 교육과정<small>2023</small></span><span class="fb">한국정보보호산업협회<small>2023-06-26 – 11-10</small></span></span></li>
+            </ul>
+          </div>
+          <div class="rv" style="--i: 1">
+            <h3>자격과 논문</h3>
+            <ul>
+              <li tabindex="0"><span class="roll"><span class="fa">ADsP(데이터 분석 준전문가)<small>2026</small></span><span class="fb">한국데이터산업진흥원<small>2026-03-06 · 국가공인</small></span></span></li>
+              <li tabindex="0"><span class="roll"><span class="fa">네트워크관리사 2급<small>2024</small></span><span class="fb">한국정보통신자격협회<small>2024-10-08</small></span></span></li>
+              <li tabindex="0"><span class="roll"><span class="fa">리눅스마스터 2급<small>2024</small></span><span class="fb">한국정보통신진흥협회<small>2024-10-04 · 국가공인</small></span></span></li>
+              <li tabindex="0"><span class="roll"><span class="fa">ACK 2024 학술발표대회 논문 게재<small>2024</small></span><span class="fb">한국정보처리학회<small>2024-11-01 · 공저</small></span></span></li>
+            </ul>
+          </div>
+        </div>
+        <p class="hint rv"><span class="m">항목에 마우스를 올리면 발급 기관과 날짜가 나옵니다.</span><span class="t">항목을 누르면 발급 기관과 날짜가 나옵니다.</span></p>
+      </div>
+    </section>
+  </div>
+
+  <!-- 프로젝트 상세. 스크립트가 켜져 있으면 눌렀을 때 화면 전체로 펼쳐지고, 꺼져 있으면 여기 그대로 보인다 -->
+  <div class="cases wrap">
+    <article class="case" id="hanium-2024-secure-coding">
+      <p class="kicker"><i>01</i>2024년 한이음 ICT멘토링 · 2024-04 – 2024-10 · 5인 팀</p>
+      <h2 class="case-title">AI 기반의 소스 및 바이너리 시큐어 코딩 점검 도구</h2>
+      <p class="lead">취약 코드와 안전한 코드를 학습한 모델로 C 코드의 취약점을 탐지하고, 점검 결과를 웹과 PDF 보고서로 보여 주는 도구입니다.</p>
+      <div class="nums">
+        <div><b data-count="90" data-unit="%">90%</b><span>정확도</span></div>
+        <div><b data-count="87" data-unit="%">87%</b><span>정밀도</span></div>
+        <div><b data-count="93" data-unit="%">93%</b><span>재현율</span></div>
+        <div><b data-count="90" data-unit="%">90%</b><span>F1 스코어</span></div>
+      </div>
+      <h3 class="part">Problem</h3>
+      <p>소스코드 정적 분석은 자동화된 점검이 가능하지만, 오탐과 미탐이 발생해 보안 전문가의 검증이 필요합니다.</p>
+      <h3 class="part">Approach</h3>
+      <p>소스코드를 LLVM IR로 변환해 모델에 학습시켰습니다. NIST Juliet Test Suite의 <span class="nb">CWE-121(Stack-based</span> Buffer Overflow) 코드 10,375개를 Word2Vec으로 벡터화하고 양방향 LSTM으로 학습했습니다.</p>
+      <p>ARM 아키텍처 펌웨어는 라즈베리파이 4에서 컴파일했고, 디컴파일에는 오픈소스 RetDec을 사용했습니다.</p>
+      <ol class="flow" style="--steps: 5" aria-label="처리 과정">
+        <li style="--k: 0"><b>C 코드</b><span>Juliet CWE-121, 10,375개</span></li>
+        <li style="--k: 1"><b>LLVM IR</b><span>변환 후 변수명과 숫자를 통일</span></li>
+        <li style="--k: 2"><b>Word2Vec</b><span>토큰 벡터화</span></li>
+        <li style="--k: 3"><b>양방향 LSTM</b><span>취약 코드와 안전한 코드를 학습</span></li>
+        <li style="--k: 4"><b>웹 · PDF</b><span>점검 결과 출력</span></li>
+      </ol>
+      <h3 class="part">My part</h3>
+      <p>웹 개발을 담당했습니다. 웹에서 파일을 업로드하면 취약점 점검 결과(유사 CVE, CVSS 스코어, 취약점 종류, 대응 방법)를 보여 줍니다.</p>
+      <h3 class="part">Outcome</h3>
+      <p>2024년 한이음 ICT멘토링 공모전에서 입선했고, 같은 내용으로 ACK 2024 학술발표대회에 논문을 게재했습니다(공저).</p>
+      <div class="outs"><a href="https://www.youtube.com/watch?v=cUDbjL4hs7s" target="_blank" rel="noopener">작동 영상 ↗</a></div>
+    </article>
+    <article class="case" id="ai-security-2023-swat-ids">
+      <p class="kicker"><i>02</i>2023 AI보안 기술개발 교육과정 네트워크반 · 4인 팀</p>
+      <h2 class="case-title">생성모델(GAN)을 활용한 <span class="nb">침입 탐지 모델</span> 개선 프로세스</h2>
+      <p class="lead">보안관제 초기 모델이 예측하지 못한 이벤트를 생성 모델(WGAN-GP)로 증강해 모델을 재학습하는 프로세스입니다.</p>
+      <div class="nums">
+        <div><b data-count="94.55" data-unit="%">94.55%</b><span>재현율</span></div>
+        <div><b data-count="91.36" data-unit="%">91.36%</b><span>정밀도</span></div>
+        <div><b data-count="94.55" data-unit="%">94.55%</b><span>정확도</span></div>
+        <div><b data-count="92.81" data-unit="%">92.81%</b><span>F1 스코어</span></div>
+      </div>
+      <h3 class="part">Problem</h3>
+      <p>보안관제 모델은 운영 단계에서 신규 이벤트가 발생하면 오탐이 증가합니다. 관제 인력이 분석할 수 있는 건수에는 한계가 있어, 신규 공격을 재학습하는 데 필요한 데이터를 충분히 만들기 어렵습니다.</p>
+      <h3 class="part">Approach</h3>
+      <p>초기 모델(Random Forest)이 예측하지 못한 이벤트를 수집해 전처리하고, WGAN-GP로 증강한 뒤 보정한 데이터로 초기 모델을 재학습했습니다. 데이터셋은 웹 애플리케이션 방화벽 이벤트인 PKDD2007(75,728건)과 CSIC2012(57,676건)를 사용했습니다.</p>
+      <p>전처리에서는 공격이 실제로 일어나는 부분을 정규표현식으로 추출했습니다. 정상(Valid) 데이터는 중복되는 부분을 제거해 생성 데이터의 분포가 편향되지 않게 했습니다.</p>
+      <ol class="flow" style="--steps: 5" aria-label="처리 과정">
+        <li style="--k: 0"><b>초기 모델</b><span>Random Forest</span></li>
+        <li style="--k: 1"><b>신규 이벤트</b><span>예측하지 못한 이벤트 수집</span></li>
+        <li style="--k: 2"><b>전처리</b><span>정규표현식으로 공격 부분 추출</span></li>
+        <li style="--k: 3"><b>WGAN-GP</b><span>데이터 증강과 보정</span></li>
+        <li style="--k: 4"><b>재학습</b><span>증강 데이터로 초기 모델 재학습</span></li>
+      </ol>
+      <h3 class="part">My part</h3>
+      <p>XSS 데이터 전처리와 생성 데이터 검증을 담당했습니다.</p>
+      <h3 class="part">Outcome</h3>
+      <p>증강 없이 예측한 시나리오 1에서는 재현율 70.75%, F1 스코어 69.46%였고, 증강 데이터로 재학습한 시나리오 2에서는 재현율 94.55%, F1 스코어 92.81%였습니다. 이 프로젝트로 2023 AI보안 기술개발 교육과정 우수상을 받았습니다.</p>
+    </article>
+    <article class="case" id="kisia-hackathon-2023-masking">
+      <p class="kicker"><i>03</i>제1회 KISIA 정보보호 해커톤 · 2023-11-14 · 6인 팀</p>
+      <h2 class="case-title">개인정보 선택적 마스킹 어플리케이션</h2>
+      <p class="lead">사진과 영상에서 얼굴과 글자를 인식하고, 사용자가 선택한 부분만 마스킹하는 도구입니다.</p>
+      <div class="nums two">
+        <div><b>SSD</b><span>얼굴 영역 인식</span></div>
+        <div><b>OCR</b><span>글자 추출(Tesseract)</span></div>
+      </div>
+      <h3 class="part">Problem</h3>
+      <p>기존 마스킹 기술은 부정확하거나 모든 정보를 완전히 가려 버리는 문제가 있어, 특정 정보만 선택적으로 가릴 수 있는 도구가 필요했습니다.</p>
+      <h3 class="part">Approach</h3>
+      <p>얼굴 영역은 SSD로 인식하고, 글자는 OCR 엔진 Tesseract로 추출합니다. 인식한 영역 가운데 마스킹할 부분을 사용자가 선택합니다.</p>
+      <ol class="flow" style="--steps: 4" aria-label="처리 과정">
+        <li style="--k: 0"><b>사진 · 영상</b><span>입력</span></li>
+        <li style="--k: 1"><b>인식</b><span>얼굴은 SSD, 글자는 Tesseract OCR</span></li>
+        <li style="--k: 2"><b>선택</b><span>마스킹할 부분을 사용자가 선택</span></li>
+        <li style="--k: 3"><b>마스킹</b><span>선택한 부분만 마스킹</span></li>
+      </ol>
+      <h3 class="part">My part</h3>
+      <p>블러 처리를 담당했습니다.</p>
+      <h3 class="part">Outcome</h3>
+      <p>제1회 KISIA 정보보호 해커톤에서 발표했습니다. 발표 시점에는 어플리케이션으로 구현하지 못했습니다.</p>
+    </article>
+  </div>
+</main>
+<div id="contact"></div>
+</div>
+
+<footer class="contact plane">
+  <div class="contact-in wrap">
+    <h2>Contact</h2>
+    <div class="mailrow">
+      <a class="mail" href="mailto:forensicliqueur@gmail.com" data-cursor="메일 쓰기" aria-label="메일 보내기: forensicliqueur@gmail.com"><span aria-hidden="true">forensicliqueur@gmail.com</span></a>
+      <button class="copy" type="button" data-copy="forensicliqueur@gmail.com">주소 복사</button>
+    </div>
+    <div class="links"><a class="u" href="https://github.com/Liiiqueur" target="_blank" rel="noopener">GitHub</a><a class="u" href="https://forliq.tistory.com" target="_blank" rel="noopener">Blog</a></div>
+    <div class="foot"><span>© 2026 윤건우</span><span>Yun Geonwoo</span></div>
+  </div>
+</footer>
+
+<div class="sheet" role="dialog" aria-modal="true" aria-label="프로젝트 상세" aria-hidden="true">
+  <div class="sheet-bar">
+    <button class="sheet-close" type="button">← 목록으로</button>
+    <div class="where"><button class="sheet-prev" type="button">이전</button><span class="idx">01 / 03</span><button class="sheet-next" type="button">다음</button></div>
+  </div>
+  <div class="sheet-body case"></div>
+</div>
+
+<script>
+// 기믹은 전부 여기 있다. 스크립트가 꺼져 있어도 내용은 다 보인다.
+(function () {
+  'use strict';
+  var root = document.documentElement, q = location.search;
+  var still = root.classList.contains('still');
+  var reduce = still || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  var $ = function (s, c) { return (c || document).querySelector(s); };
+  var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
+  var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
+  var param = function (k) { var m = new RegExp('[?&]' + k + '=([^&]*)').exec(q); return m ? decodeURIComponent(m[1]) : null; };
+
+  // 글을 낱말과 글자로 쪼갠다. 낱말은 줄 끝에서 갈라지지 않게 묶는다.
+  // 강조가 낱말 중간에서 끝나는 경우("확인한 것" 뒤의 "만")는 낱말이 두 묶음이 되므로, 만들 때 그 낱말을 .nb 로 감싸 둔다(tools/build.py 의 emphasis_words)
+  function split(el, from) {
+    var i = from || 0;
+    (function walk(node) {
+      Array.prototype.slice.call(node.childNodes).forEach(function (n) {
+        if (n.nodeType === 1) { walk(n); return; }
+        if (n.nodeType !== 3) { return; }
+        var frag = document.createDocumentFragment();
+        n.nodeValue.split(/(\s+)/).forEach(function (part) {
+          if (!part) { return; }
+          if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(' ')); return; }
+          var w = document.createElement('span');
+          w.className = 'w';
+          Array.from(part).forEach(function (ch) {
+            var c = document.createElement('span');
+            c.className = 'c';
+            c.style.setProperty('--i', i++);
+            c.textContent = ch;
+            w.appendChild(c);
+          });
+          frag.appendChild(w);
+        });
+        node.replaceChild(frag, n);
+      });
+    })(el);
+    return i;
+  }
+  // 숫자를 0에서 올린다
+  function countUp(el, delay) {
+    var to = parseFloat(el.dataset.count), unit = el.dataset.unit || '';
+    var dec = (el.dataset.count.split('.')[1] || '').length, dur = 1500, t0 = 0;
+    el.textContent = (0).toFixed(dec) + unit;
+    var step = function (t) {
+      if (!t0) { t0 = t + (delay || 0); }
+      var p = clamp((t - t0) / dur, 0, 1), eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = (to * eased).toFixed(dec) + unit;
+      if (p < 1) { requestAnimationFrame(step); }
+    };
+    requestAnimationFrame(step);
+  }
+  function odometer(el) {
+    var digits = el.textContent.trim();
+    el.setAttribute('aria-label', digits);
+    el.innerHTML = '<span class="od" aria-hidden="true">' + Array.from(digits).map(function (d, k) {
+      return '<span class="col" style="--d:' + d + ';--k:' + k + '"><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></span>';
+    }).join('') + '</span>';
+  }
+
+  var hero = $('.hero'), heroIn = $('.hero-in'), h1 = $('.say h1'), stack = $('.stack'), footer = $('.contact');
+
+  // 2. 돋보기에 쓸 반대 색 한 벌. 글자를 쪼개기 전에 떠 둔다
+  var alt = null;
+  if (hero && heroIn && h1) {
+    alt = document.createElement('div');
+    alt.className = 'alt flip';
+    alt.setAttribute('aria-hidden', 'true');
+    alt.setAttribute('inert', '');
+    var copy = heroIn.cloneNode(true);
+    $$('[id]', copy).forEach(function (n) { n.removeAttribute('id'); });
+    $$('a, button', copy).forEach(function (n) { n.setAttribute('tabindex', '-1'); });
+    $$('[data-mag], [data-cursor]', copy).forEach(function (n) { n.removeAttribute('data-mag'); n.removeAttribute('data-cursor'); });
+    // 영문 문장과 작은 글자는 화면에 적혀 있는 것을 가져온다(template.say-en, data-alt). 없으면 같은 문장이 반대 색으로 보인다
+    var h1b = $('h1', copy), en = $('template.say-en'), eb = $('.eyebrow', copy);
+    h1b.removeAttribute('aria-label');
+    if (en) { h1b.innerHTML = en.innerHTML; h1b.setAttribute('lang', 'en'); }
+    if (eb && eb.dataset.alt) { eb.textContent = eb.dataset.alt; }
+    $$('template', copy).forEach(function (n) { n.remove(); });
+    alt.appendChild(copy);
+    hero.appendChild(alt);
+  }
+
+  // 1. 첫 문장을 글자 하나씩
+  if (h1) {
+    var n = 0;
+    $$('.ln > span', h1).forEach(function (line) { n = split(line, n); });
+    void h1.offsetWidth;
+    h1.classList.add('go');
+  }
+
+  // 5. 문단을 낱말로. 강조(em)로 적힌 낱말에는 밑줄
+  var claim = $('.claim p'), words = [];
+  if (claim) {
+    var bits = document.createDocumentFragment();
+    (function walk(node, key) {
+      Array.prototype.slice.call(node.childNodes).forEach(function (n) {
+        if (n.nodeType === 1) { walk(n, key || n.tagName === 'EM'); return; }
+        if (n.nodeType !== 3) { return; }
+        n.nodeValue.split(/\s+/).forEach(function (w) {
+          if (!w) { return; }
+          var s = document.createElement('span');
+          s.className = key ? 'wd key' : 'wd';
+          s.textContent = w;
+          if (words.length) { bits.appendChild(document.createTextNode(' ')); }
+          bits.appendChild(s);
+          words.push(s);
+        });
+      });
+    })(claim, false);
+    claim.textContent = '';
+    claim.appendChild(bits);
+  }
+
+  // 7. 연도를 숫자판으로, 12. 프로젝트 순번도 숫자판으로
+  $$('[data-roll]').forEach(odometer);
+  var spy = $('.spy'), spyCols = [];
+  if (spy) { odometer(spy); spyCols = $$('.col', spy); }
+  function setSpy(n) {
+    var s = ('0' + n).slice(-spyCols.length);
+    spyCols.forEach(function (col, k) { col.style.setProperty('--d', s.charAt(k) || '0'); });
+  }
+
+  // 9. 메일 주소를 글자로, 주소 복사, 복사하면 점이 튄다
+  var mailText = $('.mail span');
+  if (mailText) { split(mailText, 0); }
+  function burst(x, y) {
+    if (reduce || !document.body.animate) { return; }
+    for (var i = 0; i < 14; i++) {
+      (function (k) {
+        var s = document.createElement('i');
+        s.className = 'spark';
+        document.body.appendChild(s);
+        var a = (k / 14) * Math.PI * 2 + Math.random() * 0.5, d = 46 + Math.random() * 64;
+        s.animate([
+          { transform: 'translate(' + x + 'px,' + y + 'px) scale(1)', opacity: 1 },
+          { transform: 'translate(' + (x + Math.cos(a) * d) + 'px,' + (y + Math.sin(a) * d - 14) + 'px) scale(0.2)', opacity: 0 }
+        ], { duration: 700 + Math.random() * 400, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)', fill: 'forwards' }).onfinish = function () { s.remove(); };
+      })(i);
+    }
+  }
+  $$('.copy').forEach(function (btn) {
+    var label = btn.textContent, timer = 0;
+    btn.addEventListener('click', function () {
+      var text = btn.dataset.copy;
+      var done = function (ok) {
+        btn.textContent = ok ? '복사했습니다' : '복사하지 못했습니다';
+        btn.classList.toggle('done', ok);
+        if (ok) { var r = btn.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2); }
+        clearTimeout(timer);
+        timer = setTimeout(function () { btn.textContent = label; btn.classList.remove('done'); }, 1800);
+      };
+      var legacy = function () {
+        var t = document.createElement('textarea');
+        t.value = text; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;left:-999px;top:0';
+        document.body.appendChild(t); t.select();
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+        document.body.removeChild(t);
+        done(ok);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(function () { done(true); }, legacy); }
+      else { legacy(); }
+    });
+  });
+
+  // 16. 줄: 가는 선을 휘는 줄로 바꾼다. 선 자리에 그림(svg)을 얹고 원래 선은 감춘다
+  var strings = [], BAND = 26;
+  function drawString(s) {
+    var w = s.w, y = s.y, d;
+    if (Math.abs(y) < 0.05) { d = 'M0,0.5H' + w.toFixed(1); }
+    else {
+      // 끝에서 마우스 자리까지 거의 곧게 가다가 꼭대기만 둥글게 눕는다
+      var x = clamp(s.px, 0.04, 0.96) * w, e1 = Math.min(70, x * 0.5), e2 = Math.min(70, (w - x) * 0.5);
+      var Y = (0.5 + y).toFixed(2), H = (0.5 + y * 0.6).toFixed(2);
+      d = 'M0,0.5C' + ((x - e1) * 0.6).toFixed(1) + ',' + H + ' ' + (x - e1).toFixed(1) + ',' + Y + ' ' + x.toFixed(1) + ',' + Y
+        + 'C' + (x + e2).toFixed(1) + ',' + Y + ' ' + (x + e2 + (w - x - e2) * 0.4).toFixed(1) + ',' + H + ' ' + w.toFixed(1) + ',0.5';
+    }
+    s.a.setAttribute('d', d); s.b.setAttribute('d', d);
+  }
+  function addString(host, end) {
+    var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', end ? 'str end' : 'str');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.innerHTML = '<path class="s0"/><path class="s1" pathLength="1"/>';
+    host.appendChild(svg);
+    // where: 1 은 첫 화면 안, 2 는 연락처 안(둘 다 본문에 가려질 때가 있다)
+    // 너비는 offsetWidth 로 잰다. getBoundingClientRect 는 첫 화면과 연락처가 스크롤에 따라 작아져 있을 때 줄어든 값을 준다
+    var s = { host: host, end: !!end, a: svg.firstChild, b: svg.lastChild, w: host.offsetWidth, y: 0, v: 0, px: 0.5, hold: false, where: host.closest('.hero') ? 1 : host.closest('.contact') ? 2 : 0 };
+    drawString(s);
+    host.classList.add(end ? 'has-str-end' : 'has-str');
+    strings.push(s);
+  }
+  $$('.base, .work li, .awards li, .foot').forEach(function (el) { addString(el, false); });
+  var lastRow = $('.work li:last-child');
+  if (lastRow) { addString(lastRow, true); }
+  if ('ResizeObserver' in window) {
+    var strRO = new ResizeObserver(function () {
+      strings.forEach(function (s) { var w = s.host.offsetWidth; if (Math.abs(w - s.w) > 0.5) { s.w = w; drawString(s); } });
+    });
+    strings.forEach(function (s) { strRO.observe(s.host); });
+  }
+  // 줄을 튕긴다. px 는 가로 자리(0~1), v 는 처음 속도
+  function pluck(s, px, v) { s.px = px; s.v += v; }
+  function twang(el) {
+    strings.forEach(function (s) {
+      if (s.host === el || el.contains(s.host)) { pluck(s, 0.25 + Math.random() * 0.5, (Math.random() < 0.5 ? -1 : 1) * 230); }
+    });
+  }
+
+  // 13. 교육·자격 항목: 터치 기기에서는 눌러서 뒤집는다
+  $$('.lists li').forEach(function (li) {
+    li.addEventListener('click', function () { if (!fine) { li.classList.toggle('flipped'); } });
+    li.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); li.classList.toggle('flipped'); } });
+  });
+
+  // 10. 낮과 밤. 누른 자리에서 원이 퍼지며 바뀐다
+  function syncTheme() {
+    var ink = root.dataset.theme === 'ink';
+    $$('.mode').forEach(function (b) { b.setAttribute('aria-pressed', String(ink)); b.setAttribute('aria-label', ink ? '낮 화면으로 바꾸기' : '밤 화면으로 바꾸기'); });
+    // 휴대전화 브라우저의 주소 막대도 같은 색으로
+    var tc = $('meta[name="theme-color"]');
+    if (tc) { tc.setAttribute('content', getComputedStyle(root).getPropertyValue('--bg').trim() || '#f4f1e8'); }
+  }
+  syncTheme();
+  function setTheme(next, x, y) {
+    var apply = function () {
+      if (next === 'ink') { root.dataset.theme = 'ink'; } else { delete root.dataset.theme; }
+      try { localStorage.setItem('theme', next === 'ink' ? 'ink' : 'paper'); } catch (err) {}
+      syncTheme();
+    };
+    if (reduce || !document.startViewTransition) { apply(); return; }
+    var far = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+    var vt = document.startViewTransition(apply);
+    vt.ready.then(function () {
+      root.animate({ clipPath: ['circle(0px at ' + x + 'px ' + y + 'px)', 'circle(' + far + 'px at ' + x + 'px ' + y + 'px)'] },
+        { duration: 950, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)', pseudoElement: '::view-transition-new(root)' });
+    }).catch(function () {});
+  }
+  function flipTheme(from) {
+    // 단추를 눌렀으면 그 단추에서, 글쇠(D)로 바꿨으면 지금 보이는 단추에서 원이 퍼진다
+    var b = from || $$('.mode').filter(function (el) { return !el.closest('.alt') && getComputedStyle(el).visibility !== 'hidden'; })[0];
+    var r = b ? b.getBoundingClientRect() : { left: window.innerWidth / 2, top: 0, width: 0, height: 0 };
+    setTheme(root.dataset.theme === 'ink' ? 'paper' : 'ink', r.left + r.width / 2, r.top + r.height / 2);
+  }
+  $$('.mode').forEach(function (b) { b.addEventListener('click', function () { flipTheme(b); }); });
+
+  // 15. 프로젝트 상세. 누른 줄의 자리에서 화면 전체로 펼쳐진다
+  var sheet = $('.sheet'), sheetBody = $('.sheet-body'), cases = $$('.cases .case'), rows = $$('.work li');
+  var current = -1, pushed = false, lastFocus = null, lockTimer = 0;
+  // 주소의 # 뒤에는 프로젝트의 이름표(id)가 붙는다. 차례가 바뀌어도 같은 주소가 같은 프로젝트를 연다
+  function fromHash() {
+    var id = '';
+    try { id = decodeURIComponent(location.hash.slice(1)); } catch (err) { id = ''; }
+    if (!id) { return -1; }
+    for (var k = 0; k < cases.length; k++) { if (cases[k].id === id) { return k; } }
+    return -1;
+  }
+  function fromRow(i) {
+    var r = rows[i] ? rows[i].getBoundingClientRect() : null, vw = window.innerWidth, vh = window.innerHeight;
+    var on = r && r.bottom > 0 && r.top < vh;
+    sheet.style.setProperty('--it', (on ? clamp(r.top, 0, vh) : vh * 0.5) + 'px');
+    sheet.style.setProperty('--ib', (on ? clamp(vh - r.bottom, 0, vh) : vh * 0.5) + 'px');
+    sheet.style.setProperty('--il', (on ? clamp(r.left, 0, vw) : 0) + 'px');
+    sheet.style.setProperty('--ir', (on ? clamp(vw - r.right, 0, vw) : 0) + 'px');
+  }
+  function fill(i) {
+    sheetBody.innerHTML = cases[i].innerHTML;
+    Array.prototype.slice.call(sheetBody.children).forEach(function (el, k) { el.style.setProperty('--n', k); });
+    $('.idx', sheet).textContent = ('0' + (i + 1)).slice(-2) + ' / ' + ('0' + cases.length).slice(-2);
+    if (!reduce) { $$('[data-count]', sheetBody).forEach(function (el, k) { countUp(el, 650 + k * 90); }); }
+  }
+  function openCase(i, push) {
+    if (!cases[i]) { return; }
+    var was = current;
+    current = i;
+    fill(i);
+    sheet.scrollTop = 0;
+    if (was < 0) {
+      lastFocus = document.activeElement;
+      fromRow(i);
+      void sheet.offsetWidth;
+      sheet.classList.add('open');
+      sheet.setAttribute('aria-hidden', 'false');
+      // 뒤의 화면은 다 덮인 뒤에 잠근다. 먼저 잠그면 스크롤 막대가 사라지면서 화면이 옆으로 밀리는 것이 보인다
+      clearTimeout(lockTimer);
+      lockTimer = setTimeout(function () { if (current >= 0) { root.classList.add('locked'); } }, reduce ? 0 : 900);
+      if (stack) { stack.setAttribute('inert', ''); }
+      if (footer) { footer.setAttribute('inert', ''); }
+      $('.sheet-close', sheet).focus({ preventScroll: true });
+    }
+    if (push) { history.pushState({ project: i }, '', '#' + cases[i].id); pushed = true; }
+    else { history.replaceState({ project: i }, '', '#' + cases[i].id); }
+  }
+  function closeCase(fromHistory) {
+    if (current < 0) { return; }
+    clearTimeout(lockTimer);
+    root.classList.remove('locked');
+    fromRow(current);
+    void sheet.offsetWidth;
+    sheet.classList.remove('open');
+    sheet.setAttribute('aria-hidden', 'true');
+    if (stack) { stack.removeAttribute('inert'); }
+    if (footer) { footer.removeAttribute('inert'); }
+    current = -1;
+    if (lastFocus && lastFocus.focus) { lastFocus.focus({ preventScroll: true }); }
+    if (!fromHistory) {
+      if (pushed) { pushed = false; history.back(); }
+      else { history.replaceState(null, '', location.pathname + location.search); }
+    } else { pushed = false; }
+  }
+  function swapCase(i) {
+    if (i === current) { return; }
+    if (reduce) { openCase(i, false); return; }
+    sheetBody.classList.add('swap');
+    setTimeout(function () { openCase(i, false); sheetBody.classList.remove('swap'); }, 260);
+  }
+  if (sheet && cases.length) {
+    rows.forEach(function (li, i) {
+      var a = $('a', li);
+      if (a) { a.addEventListener('click', function (e) { e.preventDefault(); openCase(i, true); }); }
+    });
+    $('.sheet-close', sheet).addEventListener('click', function () { closeCase(false); });
+    $('.sheet-prev', sheet).addEventListener('click', function () { swapCase((current + cases.length - 1) % cases.length); });
+    $('.sheet-next', sheet).addEventListener('click', function () { swapCase((current + 1) % cases.length); });
+    window.addEventListener('popstate', function () {
+      var k = fromHash();
+      if (k >= 0) { pushed = false; openCase(k, false); }
+      else if (current >= 0) { closeCase(true); }
+    });
+    sheet.addEventListener('keydown', function (e) {
+      if (e.key !== 'Tab') { return; }
+      var f = $$('button, a[href]', sheet).filter(function (el) { return el.offsetParent !== null; });
+      if (!f.length) { return; }
+      if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+    });
+  }
+
+  var lens = { x: 0, y: 0, r: 0, tx: 0, ty: 0, tr: 0, used: false, demo: 0, full: false };
+  document.addEventListener('keydown', function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) { return; }
+    if (e.key === 'Escape') { if (current >= 0) { closeCase(false); } else if (lens.full) { lens.full = false; lens.tr = 0; } return; }
+    if (current >= 0) {
+      if (e.key === 'ArrowRight') { swapCase((current + 1) % cases.length); }
+      else if (e.key === 'ArrowLeft') { swapCase((current + cases.length - 1) % cases.length); }
+      return;
+    }
+    var t = e.target;
+    if ((e.key === 'd' || e.key === 'D') && !(t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) { flipTheme(); }
+  });
+
+  // 화면에 들어온 항목을 드러낸다
+  var items = $$('.rv'), reveal = function (el) { el.classList.add('in', 'seen'); };
+  if (reduce || !('IntersectionObserver' in window)) { items.forEach(function (el) { el.classList.add('in', 'seen'); }); }
+  else {
+    var seen = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { reveal(e.target); } });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    reveal = function (el) {
+      if (el.classList.contains('in')) { return; }
+      el.classList.add('in'); seen.unobserve(el);
+      setTimeout(function () { el.classList.add('seen'); }, 1600);
+      setTimeout(function () { twang(el); }, 380);        // 16. 떠오르면서 줄이 한 번 떤다
+    };
+    items.forEach(function (el) { seen.observe(el); });
+    var counted = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { counted.unobserve(e.target); countUp(e.target, 0); } });
+    }, { rootMargin: '0px 0px -12% 0px' });
+    $$('.work [data-count]').forEach(function (el) { counted.observe(el); });
+  }
+
+  var sealEls = $$('.seal'), sealSvgs = $$('.seal svg'), sealMain = $('.say > .seal');
+  var run = $('.run'), tapeEl = $('.tape'), prog = $('.prog'), halo = $('.halo'), haloText = $('.halo span'), peek = $('.peek');
+  var bar = $('.bar'), lampEl = $('.lamp'), barOn = false;
+  function setBar(on) { if (bar && on !== barOn) { barOn = on; bar.classList.toggle('on', on); } }
+
+  // ?still 일 때: 정해 준 모습만 그리고 끝낸다
+  if (reduce) {
+    words.forEach(function (w) { w.classList.add('lit'); });
+    if (still) {
+      if (param('bar')) { setBar(true); }
+      var lampAt = param('lamp');
+      if (lampAt && lampEl) {
+        var lxy = lampAt.split(',').map(parseFloat);
+        lampEl.style.setProperty('--lx', (lxy[0] * 100) + '%'); lampEl.style.setProperty('--ly', (lxy[1] * 100) + '%');
+        lampEl.style.setProperty('--lr', clamp(window.innerWidth * 0.42, 300, 640) + 'px');
+        lampEl.style.display = 'block';
+      }
+      var bent = param('str');
+      if (bent) {
+        var bv = bent.split(',').map(parseFloat), bs = strings[bv[0]];
+        if (bs) { bs.px = bv[1]; bs.y = bv[2]; drawString(bs); }
+      }
+      var lensAt = param('lens');
+      if (lensAt && alt) {
+        var xy = lensAt.split(',').map(parseFloat);
+        var place = function () { var b = hero.getBoundingClientRect(); alt.style.setProperty('--x', (xy[0] * b.width) + 'px'); alt.style.setProperty('--y', (xy[1] * b.height) + 'px'); alt.style.setProperty('--r', (xy[2] ? 4000 : clamp(window.innerWidth * 0.135, 120, 210)) + 'px'); };
+        place();
+        if ('ResizeObserver' in window) { new ResizeObserver(place).observe(hero); }
+      }
+      var pk = parseInt(param('peek'), 10);
+      if (pk && peek && rows[pk - 1]) {
+        var li = rows[pk - 1];
+        var show = function () {
+          var r = li.getBoundingClientRect();
+          $('b', peek).textContent = li.dataset.fig; $('span', peek).textContent = li.dataset.cap;
+          peek.style.setProperty('--px', (r.left + r.width * 0.56) + 'px'); peek.style.setProperty('--py', (r.top + r.height * 0.3) + 'px');
+          peek.style.setProperty('--pr', '-4deg'); peek.style.setProperty('--ps', '1');
+          peek.classList.add('on'); li.parentNode.classList.add('peeking'); li.classList.add('peeked');
+        };
+        setSpy(pk);
+        show();
+        if ('ResizeObserver' in window) { new ResizeObserver(show).observe(document.body); }
+      }
+      if (param('flip')) { $$('.lists li').forEach(function (li2, k) { if (k % 2 === 0) { li2.classList.add('flipped'); } }); }
+      var cs = parseInt(param('case'), 10);
+      if (cs && cases[cs - 1]) { fill(cs - 1); sheet.classList.add('open'); sheet.setAttribute('aria-hidden', 'false'); current = cs - 1; }
+    } else {
+      var deep0 = fromHash();
+      if (deep0 >= 0) { openCase(deep0, false); }
+      // 움직임을 줄인 화면에서도 메뉴에는 닿을 수 있어야 한다. 첫 화면을 지나면 그냥 떠 있다
+      var barCheck = function () { setBar(window.scrollY > window.innerHeight * 0.85 && current < 0); };
+      window.addEventListener('scroll', barCheck, { passive: true });
+      barCheck();
+    }
+    return;
+  }
+
+  // ---- 여기부터 움직이는 것들. 한 박자(프레임)마다 한 번씩 돈다 ----
+  var mx = -100, my = -100, moved = false;           // 마우스 자리(창 기준)
+  var ring = { x: -100, y: -100, s: 1, ts: 1 };
+  var card = { x: 0, y: 0, tx: 0, ty: 0, rot: 0, s: 0.6, ts: 0.6, on: false };
+  var tape = { x: 0, half: 0, dir: 1, skew: 0, drag: false, mom: 0, lastX: 0, lastT: 0, moved: 0 };
+  var seal = { ox: 0, oy: 0, vx: 0, vy: 0, drag: false, lastX: 0, lastY: 0, lastT: 0, moved: 0, spin: 0, twist: 0 };
+  var lastY = window.scrollY, lastT = performance.now(), vel = 0, t0 = lastT, activeRow = -1, lastSweep = 0;
+  var lamp = { x: window.innerWidth * 0.5, y: window.innerHeight * 0.38, r: 3000, px: 0, py: 0, has: false, at: 0 };
+  var upAcc = 0;
+
+  // 18. 등불은 마우스든 손가락이든 마지막으로 닿은 자리를 따라간다
+  var track = function (e) { lamp.px = e.clientX; lamp.py = e.clientY; lamp.has = true; lamp.at = performance.now(); };
+  window.addEventListener('pointermove', track, { passive: true });
+  window.addEventListener('pointerdown', track, { passive: true });
+
+  // 16. 손가락으로는 선을 누르면 튕긴다(마우스는 가까이 오기만 해도 끌려오므로 따로 튕기지 않는다)
+  window.addEventListener('pointerdown', function (e) {
+    if (current >= 0) { return; }
+    strings.forEach(function (s) {
+      if (s.hold) { return; }
+      var r = s.host.getBoundingClientRect(), ly = s.end ? r.bottom - 0.5 : r.top + 0.5;
+      if (r.width && e.clientX > r.left && e.clientX < r.right && Math.abs(e.clientY - ly) < 30) { pluck(s, (e.clientX - r.left) / r.width, e.clientY < ly ? -320 : 320); }
+    });
+  }, { passive: true });
+  var R = function () { return clamp(window.innerWidth * 0.135, 120, 210); };
+  var feel = null;
+  var cover = function () { var b = hero.getBoundingClientRect(); return Math.hypot(Math.max(lens.tx, b.width - lens.tx), Math.max(lens.ty, b.height - lens.ty)) + 40; };
+
+  // 2. 문장을 누르면 그 자리에서 원이 퍼져 전체가 영문으로 뒤집힌다. 다시 누르면 돌아온다
+  if (h1 && alt) {
+    h1.addEventListener('click', function (e) {
+      var b = hero.getBoundingClientRect();
+      lens.used = true; lens.demo = 0;
+      lens.tx = e.clientX - b.left; lens.ty = e.clientY - b.top;
+      if (lens.r < 2) { lens.x = lens.tx; lens.y = lens.ty; }
+      lens.full = !lens.full;
+      lens.tr = lens.full ? cover() : (fine ? R() : 0);
+    });
+  }
+
+  if (fine) {
+    feel = function (t) {
+      var onLink = !!(t && t.closest('a, button'));
+      var tagged = t && t.closest('[data-cursor]');
+      halo.classList.toggle('link', onLink && !tagged);
+      halo.classList.toggle('tag', !!tagged);
+      if (tagged) { haloText.textContent = tagged.dataset.cursor; }
+      ring.ts = onLink && !tagged ? 1.7 : 1;
+      if (!lens.full) {
+        var overH1 = !!(t && t.closest('.say h1'));
+        if (overH1) { lens.used = true; lens.demo = 0; }
+        lens.tr = overH1 ? R() : 0;
+      }
+    };
+    window.addEventListener('pointermove', function (e) {
+      mx = e.clientX; my = e.clientY;
+      if (!moved) { moved = true; ring.x = mx; ring.y = my; halo.classList.add('on'); }
+      feel(e.target instanceof Element ? e.target : null);
+    }, { passive: true });
+    root.addEventListener('pointerleave', function () { if (!lens.full) { lens.tr = 0; } halo.classList.remove('on'); moved = false; });
+
+    // 6. 따라오는 카드
+    $$('.work li[data-fig]').forEach(function (li) {
+      li.addEventListener('pointerenter', function () {
+        $('b', peek).textContent = li.dataset.fig; $('span', peek).textContent = li.dataset.cap;
+        if (!card.on) { card.x = mx + 26; card.y = my + 22; }
+        card.on = true; card.ts = 1; peek.classList.add('on');
+      });
+      li.addEventListener('pointerleave', function () { card.on = false; card.ts = 0.6; peek.classList.remove('on'); });
+    });
+
+    // 4. 끌려오는 메뉴
+    $$('[data-mag]').forEach(function (el) {
+      el.addEventListener('pointermove', function (e) {
+        var r = el.getBoundingClientRect();
+        el.style.transform = 'translate(' + ((e.clientX - (r.left + r.width / 2)) * 0.35).toFixed(1) + 'px,' + ((e.clientY - (r.top + r.height / 2)) * 0.45).toFixed(1) + 'px)';
+      });
+      el.addEventListener('pointerleave', function () { el.style.transform = ''; });
+    });
+  }
+
+  // 3. 대상 표시를 잡아서 끈다. 놓으면 용수철처럼 돌아간다
+  if (sealMain) {
+    sealMain.addEventListener('pointerdown', function (e) {
+      if (e.button) { return; }
+      seal.drag = true; seal.moved = 0; seal.lastX = e.clientX; seal.lastY = e.clientY; seal.lastT = performance.now(); seal.vx = 0; seal.vy = 0;
+      sealMain.classList.add('drag');
+      try { sealMain.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    sealMain.addEventListener('pointermove', function (e) {
+      if (!seal.drag) { return; }
+      var now = performance.now(), dt = Math.max(1, now - seal.lastT), dx = e.clientX - seal.lastX, dy = e.clientY - seal.lastY;
+      seal.ox += dx; seal.oy += dy; seal.moved += Math.abs(dx) + Math.abs(dy);
+      seal.vx = dx / dt * 1000; seal.vy = dy / dt * 1000; seal.twist += dx * 0.9;
+      seal.lastX = e.clientX; seal.lastY = e.clientY; seal.lastT = now;
+    });
+    var drop = function () { seal.drag = false; sealMain.classList.remove('drag'); };
+    sealMain.addEventListener('pointerup', drop);
+    sealMain.addEventListener('pointercancel', drop);
+    sealMain.addEventListener('click', function (e) { if (seal.moved > 8) { e.preventDefault(); } });
+    sealMain.addEventListener('dragstart', function (e) { e.preventDefault(); });
+  }
+
+  // 8. 띠를 잡아서 끈다. 놓으면 밀던 힘이 남아 흐른다
+  if (tapeEl && run) {
+    tape.half = run.scrollWidth / 2;
+    window.addEventListener('resize', function () { tape.half = run.scrollWidth / 2; });
+    tapeEl.addEventListener('pointerdown', function (e) {
+      if (e.button) { return; }
+      tape.drag = true; tape.moved = 0; tape.mom = 0; tape.lastX = e.clientX; tape.lastT = performance.now();
+      tapeEl.classList.add('drag');
+      try { tapeEl.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    tapeEl.addEventListener('pointermove', function (e) {
+      if (!tape.drag) { return; }
+      var now = performance.now(), dt = Math.max(1, now - tape.lastT), dx = e.clientX - tape.lastX;
+      tape.x += dx; tape.moved += Math.abs(dx); tape.mom = clamp(dx / dt, -2.6, 2.6);
+      tape.lastX = e.clientX; tape.lastT = now;
+    });
+    var letGo = function () { tape.drag = false; tapeEl.classList.remove('drag'); };
+    tapeEl.addEventListener('pointerup', letGo);
+    tapeEl.addEventListener('pointercancel', letGo);
+    tapeEl.addEventListener('click', function (e) { if (tape.moved > 8) { e.preventDefault(); } });
+    tapeEl.addEventListener('dragstart', function (e) { e.preventDefault(); });
+  }
+
+  // 2. 처음 한 번은 돋보기가 스스로 문장을 훑고 지나간다
+  setTimeout(function () { if (!lens.used && alt && window.scrollY < 40 && current < 0) { lens.demo = performance.now(); } }, 3000);
+
+  // 주소에 프로젝트의 이름표가 붙어 들어왔으면 그 상세 화면을 연다
+  var deep = fromHash();
+  if (deep >= 0) { setTimeout(function () { openCase(deep, false); }, 1700); }
+
+  function tick(now) {
+    var dt = Math.min(64, now - lastT); lastT = now;
+    var sy = window.scrollY, vh = window.innerHeight;
+    var dsy = sy - lastY, v = dsy / (dt || 16); lastY = sy;        // px/ms
+    // 따라가는 속도를 화면 주사율과 상관없이 같게: 프레임당 비율 k 를 지난 시간에 맞춰 바꾼다
+    var f = function (k) { return 1 - Math.pow(1 - k, dt / 16.7); };
+    vel += (v - vel) * f(0.18);
+    if (v !== 0 && moved && feel && !lens.demo) { feel(document.elementFromPoint(mx, my)); }
+
+    // 드러내기의 안전망: 관찰자가 놓친 항목도 화면에 들어와 있으면 드러낸다
+    if (now - lastSweep > 320) {
+      lastSweep = now;
+      for (var q0 = 0; q0 < items.length; q0++) {
+        if (items[q0].classList.contains('in')) { continue; }
+        var ir = items[q0].getBoundingClientRect();
+        if (ir.top < vh * 0.94 && ir.bottom > 0) { reveal(items[q0]); }
+      }
+    }
+
+    // 4. 읽은 만큼 차는 선
+    var max = document.documentElement.scrollHeight - vh;
+    prog.style.setProperty('--p', max > 0 ? clamp(sy / max, 0, 1).toFixed(4) : '0');
+
+    // 11. 첫 화면은 제자리에서 조금 작아지며 흐려지고, 14. 끝에서는 연락처가 드러난다
+    var hb = hero.getBoundingClientRect();
+    (stack || hero).style.setProperty('--hp', clamp(sy / (hb.height || vh), 0, 1).toFixed(4));
+    var fp = 0;
+    if (stack && footer) {
+      var fh = footer.offsetHeight || 1;
+      fp = clamp((vh - stack.getBoundingClientRect().bottom) / fh, 0, 1);
+      footer.style.setProperty('--fp', fp.toFixed(4));
+    }
+
+    // 17. 내려갈 때는 메뉴를 숨기고, 첫 화면을 지나서 위로 올리면 내려온다
+    if (bar) {
+      if (sy < (hb.height || vh) * 0.85 || current >= 0) { upAcc = 0; setBar(false); }
+      else if (dsy > 1) { upAcc = 0; setBar(false); }
+      else if (dsy < 0) { upAcc -= dsy; if (upAcc > 26) { setBar(true); } }
+    }
+
+    // 16. 줄. 먼저 자리를 다 읽고, 그다음에 고쳐 그린다. 가려진 줄(본문 밑의 첫 화면, 아직 드러나지 않은 연락처)은 건너뛴다
+    if (strings.length && current < 0) {
+      var rects = [], si, st;
+      for (si = 0; si < strings.length; si++) { rects[si] = strings[si].host.getBoundingClientRect(); }
+      for (si = 0; si < strings.length; si++) {
+        st = strings[si];
+        var sr = rects[si], was = st.y;
+        var hidden = !sr.width || sr.bottom < -60 || sr.top > vh + 60 || (st.where === 1 && sy >= hb.height) || (st.where === 2 && fp <= 0);
+        if (hidden) { if (st.y || st.v) { st.y = 0; st.v = 0; st.hold = false; drawString(st); } continue; }
+        var ly = st.end ? sr.bottom - 0.5 : sr.top + 0.5, off = my - ly;
+        if (fine && moved && mx > sr.left - 14 && mx < sr.right + 14 && Math.abs(off) < BAND) {
+          // 마우스가 가까이 있으면 그쪽으로 끌려온다
+          st.hold = true; st.px = (mx - sr.left) / sr.width; st.v = 0;
+          st.y += (off * 0.88 - st.y) * f(0.4);
+        } else {
+          // 놓이면 용수철처럼 떨다가 멈춘다
+          st.hold = false;
+          if (st.y || st.v) {
+            for (var n2 = Math.ceil(dt / 8), h2 = dt / n2 / 1000; n2 > 0; n2--) { st.v += (-380 * st.y - 5.6 * st.v) * h2; st.y += st.v * h2; }
+            st.y = clamp(st.y, -BAND, BAND);
+            if (Math.abs(st.y) < 0.06 && Math.abs(st.v) < 3) { st.y = 0; st.v = 0; }
+          }
+        }
+        if (st.y !== was) { drawString(st); }
+      }
+    }
+
+    // 18. 등불: 닿은 자리를 따라가고, 한동안 가만히 있으면 넓어져서 화면 전체가 밝아진다
+    if (lampEl && root.dataset.theme === 'ink') {
+      var awake = lamp.has && now - lamp.at < 2600;
+      if (lamp.has) { lamp.x += (lamp.px - lamp.x) * f(0.16); lamp.y += (lamp.py - lamp.y) * f(0.16); }
+      lamp.r += ((awake ? clamp(window.innerWidth * 0.42, 300, 640) : 3000) - lamp.r) * f(awake ? 0.09 : 0.018);
+      lampEl.style.setProperty('--lx', lamp.x.toFixed(1) + 'px');
+      lampEl.style.setProperty('--ly', lamp.y.toFixed(1) + 'px');
+      lampEl.style.setProperty('--lr', lamp.r.toFixed(1) + 'px');
+    }
+
+    // 3. 대상 표시: 천천히 돌다가 스크롤하면 더 돌고, 끌었다 놓으면 튕겨 돌아간다
+    if (!seal.drag) {
+      var k = 150, c = 13, s = dt / 1000;
+      seal.vx += (-k * seal.ox - c * seal.vx) * s; seal.vy += (-k * seal.oy - c * seal.vy) * s;
+      seal.ox += seal.vx * s; seal.oy += seal.vy * s;
+      if (Math.abs(seal.ox) + Math.abs(seal.oy) < 0.05 && Math.abs(seal.vx) + Math.abs(seal.vy) < 0.5) { seal.ox = 0; seal.oy = 0; seal.vx = 0; seal.vy = 0; }
+    }
+    seal.spin += (seal.twist - seal.spin) * f(0.08);
+    var angle = (now - t0) * 0.0095 + sy * 0.22 + seal.spin;
+    for (var i = 0; i < sealEls.length; i++) {
+      sealEls[i].style.transform = 'translate(' + seal.ox.toFixed(1) + 'px,' + seal.oy.toFixed(1) + 'px)';
+      sealSvgs[i].style.transform = 'rotate(' + angle.toFixed(2) + 'deg)';
+    }
+
+    // 2. 돋보기
+    if (alt) {
+      if (lens.demo) {
+        var p = (now - lens.demo) / 2300, hr = h1.getBoundingClientRect();
+        if (p >= 1) { lens.demo = 0; lens.tr = 0; }
+        else {
+          lens.tx = hr.left - hb.left + hr.width * (0.02 + 0.9 * (p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2));
+          lens.ty = hr.top - hb.top + hr.height * (0.36 + 0.3 * p);
+          lens.tr = R() * 0.82 * Math.sin(Math.PI * Math.min(1, p * 1.04));
+          if (lens.r < 2) { lens.x = lens.tx; lens.y = lens.ty; }   // 문장 첫머리에서 제자리로 커진다. 이 줄이 없으면 작은 점이 화면 구석(0, 0)에서 날아온다
+        }
+      } else if (lens.full) {
+        lens.tr = cover();
+      } else if (moved) {
+        lens.tx = mx - hb.left; lens.ty = my - hb.top;
+        if (lens.tr > 0) { var under = document.elementFromPoint(mx, my); if (!under || !under.closest('.say h1')) { lens.tr = 0; } }
+      }
+      lens.x += (lens.tx - lens.x) * f(0.2); lens.y += (lens.ty - lens.y) * f(0.2); lens.r += (lens.tr - lens.r) * f(lens.full || lens.r > R() * 1.5 ? 0.075 : 0.13);
+      alt.style.setProperty('--x', lens.x.toFixed(1) + 'px');
+      alt.style.setProperty('--y', lens.y.toFixed(1) + 'px');
+      alt.style.setProperty('--r', (lens.r < 0.5 ? 0 : lens.r).toFixed(1) + 'px');
+    }
+
+    if (fine) {
+      // 4. 고리
+      ring.x += (mx - ring.x) * f(0.2); ring.y += (my - ring.y) * f(0.2); ring.s += (ring.ts - ring.s) * f(0.16);
+      halo.style.setProperty('--cx', ring.x.toFixed(1) + 'px');
+      halo.style.setProperty('--cy', ring.y.toFixed(1) + 'px');
+      halo.style.setProperty('--cs', ring.s.toFixed(3));
+      halo.classList.toggle('off', (lens.r > 8 && !lens.full) || card.on);
+
+      // 6. 카드. 창 오른쪽이나 아래에 닿으면 반대쪽에 붙는다
+      var w = 248, h = 150;
+      card.tx = mx + 26 + w > window.innerWidth - 12 ? mx - 26 - w : mx + 26;
+      card.ty = my + 22 + h > vh - 12 ? my - 22 - h : my + 22;
+      var before = card.x;
+      card.x += (card.tx - card.x) * f(0.16); card.y += (card.ty - card.y) * f(0.16); card.s += (card.ts - card.s) * f(0.18);
+      card.rot += (clamp((card.x - before) * 0.7, -11, 11) - card.rot) * f(0.14);
+      peek.style.setProperty('--px', card.x.toFixed(1) + 'px');
+      peek.style.setProperty('--py', card.y.toFixed(1) + 'px');
+      peek.style.setProperty('--pr', card.rot.toFixed(2) + 'deg');
+      peek.style.setProperty('--ps', card.s.toFixed(3));
+    }
+
+    // 5. 낱말이 진해지는 문단
+    if (words.length) {
+      var cb = claim.getBoundingClientRect();
+      var lit = Math.round(clamp((vh * 0.9 - cb.top) / (vh * 0.52 + cb.height), 0, 1) * words.length);
+      if (lit !== claim._lit) { claim._lit = lit; for (var j = 0; j < words.length; j++) { words[j].classList.toggle('lit', j < lit); } }
+    }
+
+    // 12. 화면 가운데에 온 프로젝트를 센다. 터치 기기에서는 그 줄이 켜진다
+    if (rows.length) {
+      var best = -1, dist = Infinity, list = rows[0].parentNode, lr = list.getBoundingClientRect();
+      if (lr.top < vh * 0.62 && lr.bottom > vh * 0.38) {
+        for (var m = 0; m < rows.length; m++) {
+          var rr = rows[m].getBoundingClientRect(), d2 = Math.abs((rr.top + rr.bottom) / 2 - vh * 0.5);
+          if (d2 < dist) { dist = d2; best = m; }
+        }
+      }
+      if (best !== activeRow) {
+        activeRow = best;
+        if (best >= 0) { setSpy(best + 1); }
+        if (!fine) {
+          list.classList.toggle('spying', best >= 0);
+          for (var a2 = 0; a2 < rows.length; a2++) { rows[a2].classList.toggle('active', a2 === best); }
+        }
+      }
+    }
+
+    // 8. 띠
+    if (run && tape.half > 0) {
+      if (!tape.drag) {
+        if (Math.abs(vel) > 0.05) { tape.dir = vel > 0 ? 1 : -1; }
+        tape.x += (-(0.045 + Math.min(2.4, Math.abs(vel)) * 0.9) * tape.dir + tape.mom) * dt;
+        tape.mom *= Math.pow(0.94, dt / 16.7);
+        if (Math.abs(tape.mom) < 0.004) { tape.mom = 0; }
+      }
+      while (tape.x <= -tape.half) { tape.x += tape.half; }
+      while (tape.x > 0) { tape.x -= tape.half; }
+      tape.skew += (clamp(-(vel * 5.5 + (tape.drag ? 0 : -tape.mom * 3.5)), -9, 9) - tape.skew) * f(0.12);
+      run.style.transform = 'translate3d(' + tape.x.toFixed(1) + 'px,0,0) skewX(' + tape.skew.toFixed(2) + 'deg)';
+    }
+
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
