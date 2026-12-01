@@ -464,22 +464,46 @@ html .work.peeking li:not(.peeked) { opacity: 0.32; }
 
   <div class="wrap">
     <section class="sec" id="work">
-      <div class="label rv"><h2>Selected Work</h2><p>프로젝트 <span class="spy">01</span> / 03</p></div>
+      <div class="label rv"><h2>Selected Work</h2><p>프로젝트 <span class="spy">01</span> / 07</p></div>
       <ol class="work">
-        <li class="rv" data-fig="90%" data-cap="정확도"><a href="#hanium-2024-secure-coding">
-          <div class="meta"><span><i>01</i>2024년 한이음 ICT멘토링</span><span>2024</span></div>
+        <li class="rv" data-fig="5/5" data-cap="Pod 교체 후 PVC 파일 해시 일치"><a href="#kisia-whitehacker-2026-container-forensics">
+          <div class="meta"><span><i>01</i>2026 기업수요기반 화이트해커 양성과정</span><span>2026</span></div>
+          <h3>클라우드 컨테이너 환경에서의 포렌식 분석 및 사고 대응<span class="go" aria-hidden="true">↗</span></h3>
+          <p>EKS에서 토큰 탈취부터 로그 훼손까지 재현하고, <span class="nb">JTI·해시로 사건</span> 순서를 재구성합니다.</p>
+          <div class="facts">3인 팀 · <span class="nb">자료 조사,</span> <span class="nb">환경 구축,</span> <span class="nb">공격 시나리오 정의,</span> <span class="nb">타임라인·포렌식 분석</span> 담당 · Pod 교체 후 PVC 파일 해시 일치 <b>5/5</b></div>
+        </a></li>
+        <li class="rv" style="--i: 1" data-fig="90%" data-cap="정확도"><a href="#hanium-2024-secure-coding">
+          <div class="meta"><span><i>02</i>2024년 한이음 ICT멘토링</span><span>2024</span></div>
           <h3>AI 기반의 소스 및 바이너리 시큐어 코딩 점검 도구<span class="go" aria-hidden="true">↗</span></h3>
           <p>C 코드의 취약점을 LLVM IR과 LSTM으로 탐지해 웹과 PDF 보고서로 보여 줍니다.</p>
           <div class="facts">5인 팀 · 웹 개발 담당 · 정확도 <b data-count="90" data-unit="%">90%</b></div>
         </a></li>
-        <li class="rv" style="--i: 1" data-fig="94.55%" data-cap="재현율"><a href="#ai-security-2023-swat-ids">
-          <div class="meta"><span><i>02</i>2023 AI보안 기술개발 교육과정 네트워크반</span><span>2023</span></div>
+        <li class="rv" style="--i: 2" data-fig="94.55%" data-cap="재현율"><a href="#ai-security-2023-swat-ids">
+          <div class="meta"><span><i>03</i>2023 AI보안 기술개발 교육과정 네트워크반</span><span>2023</span></div>
           <h3>생성모델(GAN)을 활용한 <span class="nb">침입 탐지 모델</span> 개선 프로세스<span class="go" aria-hidden="true">↗</span></h3>
           <p>예측에 실패한 공격 데이터를 WGAN-GP로 증강해 침입 탐지 모델을 재학습합니다.</p>
           <div class="facts">4인 팀 · XSS 데이터 전처리, 생성 데이터 검증 담당 · 재현율 <b data-count="94.55" data-unit="%">94.55%</b></div>
         </a></li>
-        <li class="rv" style="--i: 2" data-fig="6인" data-cap="팀으로 해커톤에 참가"><a href="#kisia-hackathon-2023-masking">
-          <div class="meta"><span><i>03</i>제1회 KISIA 정보보호 해커톤</span><span>2023</span></div>
+        <li class="rv" style="--i: 3" data-fig="2인" data-cap="동아리 팀 프로젝트"><a href="#pay1oad-insider-exfil-2026">
+          <div class="meta"><span><i>04</i>Pay1oad 2026년 1학기 팀 프로젝트</span><span>2026</span></div>
+          <h3>내부자 정보유출 행위 포렌식 도구<span class="go" aria-hidden="true">↗</span></h3>
+          <p>Windows 11 아티팩트로 행위 타임라인을 재구성하고 유출 가능성을 평가합니다.</p>
+          <div class="facts">2인 팀 · <span class="nb">아티팩트·시나리오 설계,</span> 행위 <span class="nb">패턴·위험도 기준</span> 정의 담당</div>
+        </a></li>
+        <li class="rv" style="--i: 4" data-fig="8인" data-cap="동아리 팀 프로젝트"><a href="#pay1oad-ios-forensic-analyzer">
+          <div class="meta"><span><i>05</i>Pay1oad 2025년 1학기 팀 프로젝트</span><span>2025</span></div>
+          <h3>iOS Forensic Analyzer<span class="go" aria-hidden="true">↗</span></h3>
+          <p>iOS 백업을 복호화하고 기본 아티팩트와 메신저 애플리케이션을 분석합니다.</p>
+          <div class="facts">8인 팀 · <span class="nb">문자·캘린더·연락처·통화 기록</span> 분석, 오류 수정 담당</div>
+        </a></li>
+        <li class="rv" style="--i: 5" data-fig="6인" data-cap="교육과정 팀 프로젝트"><a href="#whs-1-windows-bughunting">
+          <div class="meta"><span><i>06</i>화이트햇 스쿨 1기</span><span>2024</span></div>
+          <h3>윈도우 소프트웨어 버그헌팅<span class="go" aria-hidden="true">↗</span></h3>
+          <p>퍼징 학습 뒤 리버싱과 오디팅으로 상용 이미지 뷰어의 취약점을 찾았습니다.</p>
+          <div class="facts">6인 팀 · 퍼징, 리버싱(일부) 담당</div>
+        </a></li>
+        <li class="rv" style="--i: 6" data-fig="6인" data-cap="팀으로 해커톤에 참가"><a href="#kisia-hackathon-2023-masking">
+          <div class="meta"><span><i>07</i>제1회 KISIA 정보보호 해커톤</span><span>2023</span></div>
           <h3>개인정보 선택적 마스킹 어플리케이션<span class="go" aria-hidden="true">↗</span></h3>
           <p>사진과 영상에서 얼굴과 글자를 인식하고, 선택한 부분만 마스킹합니다.</p>
           <div class="facts">6인 팀 · 블러 처리 담당</div>
@@ -531,8 +555,36 @@ html .work.peeking li:not(.peeked) { opacity: 0.32; }
 
   <!-- 프로젝트 상세. 스크립트가 켜져 있으면 눌렀을 때 화면 전체로 펼쳐지고, 꺼져 있으면 여기 그대로 보인다 -->
   <div class="cases wrap">
+    <article class="case" id="kisia-whitehacker-2026-container-forensics">
+      <p class="kicker"><i>01</i>2026 기업수요기반 화이트해커 양성과정 · 2026-10 – 2026-11 · 3인 팀</p>
+      <h2 class="case-title">클라우드 컨테이너 환경에서의 포렌식 분석 및 사고 대응</h2>
+      <p class="lead">Amazon EKS 실습 환경에서 토큰 탈취부터 데이터 유출, 로그 훼손까지 이어지는 침해를 재현하고, 토큰 JTI와 파일 <span class="nb">SHA-256</span> 해시, 시각으로 서로 다른 계층의 기록을 이어 사건 순서를 재구성한 팀 프로젝트입니다.</p>
+      <div class="nums two">
+        <div><b>5/5</b><span>Pod 교체 후 PVC 파일 해시 일치</span></div>
+        <div><b data-count="0" data-unit="건">0건</b><span>공격 시간대 탐지 도구 경보</span></div>
+      </div>
+      <h3 class="part">Problem</h3>
+      <p>Kubernetes는 운영자가 정해 둔 상태를 유지하려고 컨테이너 재시작, Pod 대체, 점진 교체, 복제본 수 조절을 자동으로 수행하고, 이 과정에서 실행 상태와 컨테이너 내부 파일이 바뀝니다. 사고 기록은 애플리케이션, 제어 영역, 네트워크, 볼륨에 나뉘어 남고, 수집원마다 기록 범위와 식별자가 다릅니다.</p>
+      <h3 class="part">Approach</h3>
+      <p>공격 시나리오는 MITRE ATT&amp;CK 기법(T1190, T1552.001, T1609, T1083, T1565.001, T1560.001, T1048.003, T1070)으로 구성했습니다. 공격 단말의 요청이 표적 리스너에 도달하고, 표적 ServiceAccount 토큰을 확보해 탈취 토큰으로 Kubernetes API에 접근했습니다. 이어서 표적 환경을 탐색하고 표적 CSV에 시험 행을 추가한 뒤, 데이터를 아카이브로 압축해 모의 수신지로 전송하고 로컬 로그 파일을 변경했습니다.</p>
+      <p>표적 워크로드와 같은 기준 데이터를 가진 대조군을 함께 두었고, 유출 수신지는 클러스터 안의 모의 수신 서버로 대신했습니다. 단계마다 EKS 감사 로그, CloudTrail, VPC Flow Logs, Container Insights 중앙 로그, 리스너 로그와 <span class="nb">파일·토큰 해시를</span> 수집하고, 확보 시점에 <span class="nb">SHA-256</span> 해시를 기록했습니다.</p>
+      <p>스냅샷 완료 후 표적 Pod를 삭제해 컨테이너가 새로 뜨는 상황을 만들고, 교체 전후의 컨테이너 내부 파일, 프로세스 메모리, PVC 파일을 비교했습니다.</p>
+      <ol class="flow" style="--steps: 5" aria-label="처리 과정">
+        <li style="--k: 0"><b>실습 환경</b><span>표적·대조군 워크로드</span></li>
+        <li style="--k: 1"><b>공격 재현</b><span>토큰 탈취부터 로그 훼손까지</span></li>
+        <li style="--k: 2"><b>증거 수집</b><span>로그·파일·해시</span></li>
+        <li style="--k: 3"><b>Pod 교체</b><span>교체 전후 비교</span></li>
+        <li style="--k: 4"><b>사건 재구성</b><span>시각·JTI·해시로 연결</span></li>
+      </ol>
+      <h3 class="part">My part</h3>
+      <p>자료 조사, 환경 구축, 공격 시나리오 정의, <span class="nb">타임라인·포렌식 분석을</span> 담당했습니다. 공격 실행은 팀장이, 플레이북과 증거 수집기 제작은 다른 팀원이 맡았습니다.</p>
+      <p>AWS 실습 환경을 구축하고 EKS 클러스터 접근과 IAM 권한 구성을 검증했습니다. 공격 진행 과정을 UTC 기준으로 정렬해 타임라인을 재구성하면서 ServiceAccount 토큰의 JTI와 EKS 감사 로그의 <span class="nb">credential-id를</span> 비교했고, Pod 교체 전후의 임시 파일, 프로세스 상태, PVC 파일을 비교했습니다.</p>
+      <h3 class="part">Outcome</h3>
+      <p>탈취한 토큰의 JTI와 EKS 감사 로그의 <span class="nb">credential-id가</span> 같아 API 접근이 동일 자격 증명으로 이뤄진 것을 확인했고, 송수신 파일의 <span class="nb">SHA-256이</span> 같아 모의 수신 서버로 전송된 아카이브를 확인했습니다. 표적 CSV는 대조군과 달리 해시가 바뀌었습니다. 이렇게 시각, JTI, 해시로 전 단계를 하나의 사건 흐름으로 연결했습니다.</p>
+      <p>Pod 교체 후 임시 파일은 소실되었고, PVC 파일 5개는 해시가 일치했습니다. 공격 시간대에 탐지 도구(Falco, GuardDuty)의 경보는 없었고, 사건은 애플리케이션 로그와 파일 해시로 재구성했습니다. 로그 훼손 단계는 변경 기록은 확인했지만 행위자 귀속에는 한계가 있었습니다. 결과는 상황별 수집 순서를 담은 플레이북과 증거 수집기로 정리했습니다.</p>
+    </article>
     <article class="case" id="hanium-2024-secure-coding">
-      <p class="kicker"><i>01</i>2024년 한이음 ICT멘토링 · 2024-04 – 2024-10 · 5인 팀</p>
+      <p class="kicker"><i>02</i>2024년 한이음 ICT멘토링 · 2024-04 – 2024-10 · 5인 팀</p>
       <h2 class="case-title">AI 기반의 소스 및 바이너리 시큐어 코딩 점검 도구</h2>
       <p class="lead">취약 코드와 안전한 코드를 학습한 모델로 C 코드의 취약점을 탐지하고, 점검 결과를 웹과 PDF 보고서로 보여 주는 도구입니다.</p>
       <div class="nums">
@@ -560,7 +612,7 @@ html .work.peeking li:not(.peeked) { opacity: 0.32; }
       <div class="outs"><a href="https://www.youtube.com/watch?v=cUDbjL4hs7s" target="_blank" rel="noopener">작동 영상 ↗</a></div>
     </article>
     <article class="case" id="ai-security-2023-swat-ids">
-      <p class="kicker"><i>02</i>2023 AI보안 기술개발 교육과정 네트워크반 · 4인 팀</p>
+      <p class="kicker"><i>03</i>2023 AI보안 기술개발 교육과정 네트워크반 · 4인 팀</p>
       <h2 class="case-title">생성모델(GAN)을 활용한 <span class="nb">침입 탐지 모델</span> 개선 프로세스</h2>
       <p class="lead">보안관제 초기 모델이 예측하지 못한 이벤트를 생성 모델(WGAN-GP)로 증강해 모델을 재학습하는 프로세스입니다.</p>
       <div class="nums">
@@ -586,8 +638,70 @@ html .work.peeking li:not(.peeked) { opacity: 0.32; }
       <h3 class="part">Outcome</h3>
       <p>증강 없이 예측한 시나리오 1에서는 재현율 70.75%, F1 스코어 69.46%였고, 증강 데이터로 재학습한 시나리오 2에서는 재현율 94.55%, F1 스코어 92.81%였습니다. 이 프로젝트로 2023 AI보안 기술개발 교육과정 우수상을 받았습니다.</p>
     </article>
+    <article class="case" id="pay1oad-insider-exfil-2026">
+      <p class="kicker"><i>04</i>Pay1oad 2026년 1학기 팀 프로젝트 · 2026-03 – 2026-06 · 2인 팀</p>
+      <h2 class="case-title">내부자 정보유출 행위 포렌식 도구</h2>
+      <p class="lead">Windows 11 환경에서 수집한 디지털 아티팩트로 사용자 행위 타임라인을 재구성하고, 데이터 유출 가능성을 평가하는 포렌식 보조 도구입니다.</p>
+      <div class="nums two">
+        <div><b>타임라인</b><span>사용자 행위 재구성</span></div>
+        <div><b>위험도</b><span>데이터 유출 가능성 평가</span></div>
+      </div>
+      <h3 class="part">Approach</h3>
+      <p>파일 접근, 외부 장치 사용, 웹 활동 등의 아티팩트를 수집하고 분석해 시간 순서 기반 타임라인을 구성합니다.</p>
+      <p>특정 행위 패턴(예: 단시간 내 다수 파일 접근 후 외부 장치 사용)을 정의하고, 행위 조합을 기준으로 유출 가능성(위험도)을 평가해 점수와 함께 근거 정보를 보여 줍니다.</p>
+      <ol class="flow" style="--steps: 5" aria-label="처리 과정">
+        <li style="--k: 0"><b>아티팩트 수집</b><span>파일·외부 저장장치·웹 기록</span></li>
+        <li style="--k: 1"><b>파싱</b><span>아티팩트별 데이터 추출</span></li>
+        <li style="--k: 2"><b>타임라인</b><span>이벤트를 시간 순으로 정렬</span></li>
+        <li style="--k: 3"><b>행위 패턴</b><span>아티팩트 간 이벤트 연결</span></li>
+        <li style="--k: 4"><b>위험도 평가</b><span>점수와 근거 정보</span></li>
+      </ol>
+      <h3 class="part">My part</h3>
+      <p><span class="nb">아티팩트·시나리오 설계와</span> 행위 <span class="nb">패턴·위험도 기준</span> 정의를 담당했습니다.</p>
+    </article>
+    <article class="case" id="pay1oad-ios-forensic-analyzer">
+      <p class="kicker"><i>05</i>Pay1oad 2025년 1학기 팀 프로젝트 · 2025-02 – 2025-05 · 8인 팀</p>
+      <h2 class="case-title">iOS Forensic Analyzer</h2>
+      <p class="lead">iOS 백업을 복호화하고 기본 iOS 아티팩트와 메신저 애플리케이션을 분석하는 포렌식 조사 도구입니다.</p>
+      <div class="nums two">
+        <div><b>복호화</b><span>암호화된 iOS 백업</span></div>
+        <div><b>메신저</b><span>KakaoTalk, Instagram, Line, LinkedIn</span></div>
+      </div>
+      <h3 class="part">Approach</h3>
+      <p>동아리 팀 프로젝트(주제: iOS 환경에서의 포렌식 연구)에서 만든 도구입니다. 계획서의 산출물 목표는 활동 자료 문서화와 복호화 툴 제작이었고, 도구는 기본 iOS 아티팩트(연락처, 통화 기록, iMessage, 메모, 갤러리, 캘린더)와 메신저 애플리케이션(KakaoTalk, Instagram, Line, LinkedIn)을 다룹니다.</p>
+      <ol class="flow" style="--steps: 4" aria-label="처리 과정">
+        <li style="--k: 0"><b>iOS 백업</b><span>암호화된 백업</span></li>
+        <li style="--k: 1"><b>복호화</b><span>백업 복호화</span></li>
+        <li style="--k: 2"><b>아티팩트 분석</b><span>기본 아티팩트·메신저</span></li>
+        <li style="--k: 3"><b>화면 출력</b><span>tkinter</span></li>
+      </ol>
+      <h3 class="part">My part</h3>
+      <p>문자, 캘린더, 연락처, 통화 기록의 분석과 오류 수정을 담당했습니다. 문자(chat.db), 캘린더(Calendar.sqlitedb), 연락처(AddressBook.sqlitedb), 통화 기록의 DB를 분석했고, 연락처 검색 오류를 고쳤습니다.</p>
+    </article>
+    <article class="case" id="whs-1-windows-bughunting">
+      <p class="kicker"><i>06</i>화이트햇 스쿨 1기 · 2023-09 – 2024-01 · 6인 팀</p>
+      <h2 class="case-title">윈도우 소프트웨어 버그헌팅</h2>
+      <p class="lead">퍼징 학습에서 시작해 상용 이미지 뷰어의 파일 파싱 코드를 리버싱하고 오디팅해 취약점을 찾아 제보한 화이트햇 스쿨 1기의 팀 프로젝트입니다.</p>
+      <div class="nums two">
+        <div><b>WinAFL</b><span>7‑Zip 구버전의 CVE 재현</span></div>
+        <div><b>리버싱</b><span>이미지 파싱 코드 탐색(일부)</span></div>
+      </div>
+      <h3 class="part">Approach</h3>
+      <p>Fuzzing 101 실습으로 퍼징을 익혔습니다. AFL++로 Xpdf 구버전의 <span class="nb">CVE-2019-13288을,</span> WinAFL로 <span class="nb">7-Zip</span> 구버전의 <span class="nb">CVE-2016-2334를</span> 재현했습니다.</p>
+      <p>이미지 뷰어 구버전에서는 Process Monitor로 파일을 읽는 ReadFile을 검색하고 콜스택을 따라가며 이미지 파싱 코드를 탐색했습니다. 이어서 다른 상용 이미지 뷰어의 최신 버전을 오디팅해 취약점을 찾았습니다.</p>
+      <ol class="flow" style="--steps: 4" aria-label="처리 과정">
+        <li style="--k: 0"><b>퍼징 학습</b><span>알려진 취약점 재현</span></li>
+        <li style="--k: 1"><b>리버싱</b><span>파싱 코드 탐색</span></li>
+        <li style="--k: 2"><b>오디팅</b><span>상용 이미지 뷰어 최신 버전</span></li>
+        <li style="--k: 3"><b>제보</b><span>취약점 발견과 제보</span></li>
+      </ol>
+      <h3 class="part">My part</h3>
+      <p>퍼징과 리버싱 일부를 맡았습니다. 윈도우10에서 WinAFL로 <span class="nb">7-Zip</span> 구버전의 <span class="nb">CVE-2016-2334를</span> 재현했고(대상 함수 파악은 팀원과 함께), 첫 번째 이미지 뷰어의 구버전에서 파싱 코드를 찾는 일에 일부 참여했습니다. 취약점을 찾아 익스플로잇한 최신 버전 뷰어의 리버싱에는 참여하지 않았습니다.</p>
+      <h3 class="part">Outcome</h3>
+      <p>팀은 상용 프로그램의 <span class="nb">closed-source</span> 오디팅으로 <span class="nb">0-day를</span> 찾아 제보했습니다.</p>
+    </article>
     <article class="case" id="kisia-hackathon-2023-masking">
-      <p class="kicker"><i>03</i>제1회 KISIA 정보보호 해커톤 · 2023-11-14 · 6인 팀</p>
+      <p class="kicker"><i>07</i>제1회 KISIA 정보보호 해커톤 · 2023-11-14 · 6인 팀</p>
       <h2 class="case-title">개인정보 선택적 마스킹 어플리케이션</h2>
       <p class="lead">사진과 영상에서 얼굴과 글자를 인식하고, 사용자가 선택한 부분만 마스킹하는 도구입니다.</p>
       <div class="nums two">
@@ -629,7 +743,7 @@ html .work.peeking li:not(.peeked) { opacity: 0.32; }
 <div class="sheet" role="dialog" aria-modal="true" aria-label="프로젝트 상세" aria-hidden="true">
   <div class="sheet-bar">
     <button class="sheet-close" type="button">← 목록으로</button>
-    <div class="where"><button class="sheet-prev" type="button">이전</button><span class="idx">01 / 03</span><button class="sheet-next" type="button">다음</button></div>
+    <div class="where"><button class="sheet-prev" type="button">이전</button><span class="idx">01 / 07</span><button class="sheet-next" type="button">다음</button></div>
   </div>
   <div class="sheet-body case"></div>
 </div>
