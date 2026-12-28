@@ -1,2430 +1,1496 @@
-<!DOCTYPE html>
-<html lang="ko" data-theme="dark">
+<!doctype html>
+<html lang="ko">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LIQUEUR — Forensic Intelligence Lab | 윤건우 (Yun Geonwoo)</title>
-  <meta name="description" content="LIQUEUR Forensic Intelligence Lab — 디지털 포렌식 연구자 윤건우(Yun Geonwoo)의 연구 아카이브, 프로젝트 기록, 인터랙티브 포렌식 콘솔." />
-  <meta property="og:title" content="LIQUEUR — Forensic Intelligence Lab" />
-  <meta property="og:description" content="Reconstructing the truth from digital traces. 디지털 포렌식 연구자 윤건우의 독립 연구 포트폴리오." />
-  <meta property="og:type" content="website" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23101311'/%3E%3Cpath d='M9 7h4v14h10v4H9z' fill='%23F2F1EB'/%3E%3Ccircle cx='22' cy='10' r='3' fill='%23668A73'/%3E%3C/svg%3E" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --bg: #101311;
-      --bg-elev: #161b18;
-      --bg-panel: #191f1b;
-      --bg-console: #0c0f0d;
-      --fg: #f2f1eb;
-      --fg-muted: #a8b0aa;
-      --fg-subtle: #737c75;
-      --accent: #315d49;
-      --accent-soft: #668a73;
-      --accent-tint: rgba(49, 93, 73, 0.22);
-      --rule: rgba(242, 241, 235, 0.12);
-      --rule-strong: rgba(242, 241, 235, 0.24);
-      --warn-bg: rgba(196, 154, 78, 0.12);
-      --warn-fg: #d9b672;
-      --warn-border: rgba(196, 154, 78, 0.34);
-      --ok-bg: rgba(102, 138, 115, 0.16);
-      --ok-fg: #99bca5;
-      --ok-border: rgba(102, 138, 115, 0.38);
-      --shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
-      --font-display: 'Manrope', 'Noto Sans KR', system-ui, -apple-system, sans-serif;
-      --font-serif: 'Newsreader', Georgia, serif;
-      --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-      --font-body: 'Noto Sans KR', 'Manrope', system-ui, -apple-system, sans-serif;
-      --max-w: 1240px;
-      --nav-h: 68px;
-      --ease: cubic-bezier(0.22, 1, 0.36, 1);
-    }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>윤건우 | Digital Forensics</title>
+<meta name="description" content="디지털 포렌식을 공부하는 윤건우입니다. 2026 국가정보원 디지털포렌식챌린지 기술공모 부문 대상.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="윤건우 | Digital Forensics">
+<meta property="og:description" content="디지털 포렌식을 공부하는 윤건우입니다. 2026 국가정보원 디지털포렌식챌린지 기술공모 부문 대상.">
+<meta property="og:url" content="https://liiiqueur.github.io/">
+<link rel="canonical" href="https://liiiqueur.github.io/">
+<meta name="theme-color" content="#f4f1e8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f4f1e8'/%3E%3Ccircle cx='16' cy='16' r='9.5' fill='%23c9371f'/%3E%3C/svg%3E">
+<script>
+  (function (d, q) {
+    d.classList.add('js');
+    if (/[?&]still\b/.test(q)) { d.classList.add('still'); }
+    if (/[?&]theme=ink\b/.test(q)) { d.dataset.theme = 'ink'; }
+    else if (!/[?&](still|theme)\b/.test(q)) { try { if (localStorage.getItem('theme') === 'ink') { d.dataset.theme = 'ink'; } } catch (e) {} }   // 지난번에 고른 화면을 기억한다
+    var m = /[?&]vh=(\d+)/.exec(q);
+    if (m) { d.style.setProperty('--vh', m[1] + 'px'); }
+  })(document.documentElement, location.search);
+</script><link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500&family=Source+Serif+4:ital,opsz,wght@1,8..60,300..500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
+<style>
+/* 재료는 셋이다: 종이, 청먹(푸른 기가 도는 먹색), 인주. 낮과 밤에 한 벌씩 있다.
+   나머지 색은 먹을 종이에 섞어서 만든 것이다(OKLab 기준. 본문 86%, 덜 중요한 글자 68%, 작은 이름표 59%, 큰 장식 숫자 44%, 선 14%).
+   작은 글자에 쓰는 색은 바탕과의 대비가 4.5:1 을 넘는다(낮 4.80, 밤 5.15).
+   .flip 이 붙은 것(돋보기 안, 따라오는 카드, 막)은 언제나 반대쪽 벌을 쓴다.
+   .plane 이 붙은 넓은 면(띠, 연락처)은 언제나 남색이다. 밤 화면에서는 종이색으로 뒤집지 않고 한 단 밝은 남색을 쓴다(어두운 화면에서 넓고 밝은 면은 눈이 부시다) */
+:root, :root[data-theme="ink"] .flip {
+  --bg: #f4f1e8; --ink: #131a2e; --accent: #c9371f;
+  --text: #2d3445; --soft: #525765; --faint: #656a75; --ghost: #878a91; --line: #d0cfcc; --sel: #f0cbbc;
+}
+:root[data-theme="ink"], :root:not([data-theme="ink"]) .flip, .plane {
+  --bg: #0d1322; --ink: #ebe6da; --accent: #f0603f;
+  --text: #c7c5be; --soft: #9b9b9a; --faint: #868789; --ghost: #64676d; --line: #262c39; --sel: #3a262d;
+}
+:root[data-theme="ink"] .plane { --bg: #18213a; --text: #cac7c2; --soft: #a5a6a8; --faint: #93959a; --ghost: #707581; --line: #31394f; }
+:root {
+  --serif: 'Noto Serif KR', serif;
+  --ital: 'Source Serif 4', 'Noto Serif KR', serif;
+  --sans: 'Pretendard Variable', Pretendard, sans-serif;
+  --side: clamp(22px, 6vw, 104px);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --inout: cubic-bezier(0.76, 0, 0.24, 1);
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); scroll-behavior: smooth; overflow-x: hidden; overflow-x: clip; }
+html.locked { overflow: hidden; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 16.5px; line-height: 1.72; word-break: keep-all; overflow-wrap: break-word; -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
+p, h1, h2, h3, ul, ol { margin: 0; padding: 0; font-weight: inherit; font-size: inherit; }
+ul, ol { list-style: none; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+::selection { background: var(--sel); }
+:focus-visible { outline: 1px solid var(--accent); outline-offset: 5px; }
+.wrap { max-width: 1260px; margin: 0 auto; padding-left: var(--side); padding-right: var(--side); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.nb { white-space: nowrap; }
+.w { display: inline-block; white-space: nowrap; }
+.c { display: inline-block; }
 
-    html[data-theme="light"] {
-      --bg: #f2f1eb;
-      --bg-elev: #eae8e0;
-      --bg-panel: #e5e3da;
-      --bg-console: #141916;
-      --fg: #101311;
-      --fg-muted: #3d4640;
-      --fg-subtle: #646d66;
-      --accent: #315d49;
-      --accent-soft: #284d3c;
-      --accent-tint: rgba(49, 93, 73, 0.1);
-      --rule: rgba(16, 19, 17, 0.13);
-      --rule-strong: rgba(16, 19, 17, 0.28);
-      --warn-bg: rgba(168, 118, 28, 0.1);
-      --warn-fg: #7f5810;
-      --warn-border: rgba(168, 118, 28, 0.35);
-      --ok-bg: rgba(49, 93, 73, 0.12);
-      --ok-fg: #244737;
-      --ok-border: rgba(49, 93, 73, 0.36);
-      --shadow: 0 24px 60px rgba(16, 19, 17, 0.14);
-    }
+/* 밑줄이 왼쪽에서 그어지는 링크 */
+.u { position: relative; padding-bottom: 3px; }
+.u::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform 0.5s var(--ease); }
+.u:hover::after, .u:focus-visible::after { transform: scaleX(1); }
+[data-mag] { display: inline-block; transition: transform 0.6s var(--ease); }
 
-    *, *::before, *::after { box-sizing: border-box; }
-    html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--fg);
-      font-family: var(--font-body);
-      font-size: 15px;
-      line-height: 1.65;
-      overflow-x: hidden;
-      transition: background-color 0.25s var(--ease), color 0.25s var(--ease);
-    }
+/* 1. 막: 여섯 조각이 차례로 올라가며 열린다 */
+.veil { position: fixed; inset: 0; z-index: 99; display: flex; pointer-events: none; }
+.veil::before { content: ''; position: absolute; inset: 0; background: var(--bg); animation: veil-out 0.01s 0.6s linear forwards; }   /* 조각 사이의 틈이 열리기 전에는 보이지 않게 */
+.veil i { flex: 1; margin-right: -1px; background: var(--bg); animation: slat 0.95s var(--inout) forwards; animation-delay: calc(0.6s + var(--k) * 75ms); }
+.veil span { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ink); font-family: var(--ital); font-style: italic; font-size: clamp(17px, 1.6vw, 22px); animation: veil-in 0.5s 0.05s ease both, veil-out 0.3s 0.55s ease forwards; }
+@keyframes slat { to { transform: translateY(-101%); } }
+@keyframes veil-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes veil-out { to { opacity: 0; } }
 
-    a { color: inherit; text-decoration: none; }
-    button, input { font-family: inherit; color: inherit; }
-    button:focus-visible, a:focus-visible, input:focus-visible {
-      outline: 2px solid var(--accent-soft);
-      outline-offset: 2px;
-    }
+/* 4. 읽은 만큼 차는 선, 마우스를 따라오는 고리(자리에 따라 낱말이 뜬다) */
+.prog { position: fixed; left: 0; top: 0; z-index: 80; width: 100%; height: 2px; background: var(--accent); transform: scaleX(var(--p, 0)); transform-origin: left; pointer-events: none; }
+.halo { position: fixed; left: 0; top: 0; z-index: 96; width: 38px; height: 38px; margin: -19px 0 0 -19px; display: grid; place-items: center; border: 1px solid var(--ink); border-radius: 50%; opacity: 0; pointer-events: none; transform: translate3d(var(--cx, -100px), var(--cy, -100px), 0) scale(var(--cs, 1)); transition: opacity 0.3s, border-color 0.3s, background-color 0.3s, width 0.35s var(--ease), height 0.35s var(--ease), margin 0.35s var(--ease); }
+.halo span { font-size: 12px; font-weight: 500; letter-spacing: -0.01em; color: var(--bg); white-space: nowrap; opacity: 0; transition: opacity 0.2s; }
+.halo.on { opacity: 0.4; }
+.halo.link { opacity: 0.95; border-color: var(--accent); }
+.halo.tag { width: 82px; height: 82px; margin: -41px 0 0 -41px; opacity: 1; background: var(--accent); border-color: var(--accent); }
+.halo.tag span { opacity: 1; }
+.halo.off { opacity: 0; }
 
-    /* Subtle structural noise & editorial hairline grid */
-    .container {
-      width: 100%;
-      max-width: var(--max-w);
-      margin: 0 auto;
-      padding: 0 24px;
-    }
-    @media (min-width: 768px) { .container { padding: 0 40px; } }
+/* 16. 줄: 가는 선이 줄처럼 휜다. 스크립트가 선 자리에 그림(svg)을 얹고 원래 선은 감춘다 */
+.str { position: absolute; left: 0; top: -1px; width: 100%; height: 1px; overflow: visible; pointer-events: none; }
+.str.end { top: auto; bottom: -1px; }
+.str path { fill: none; stroke: var(--line); stroke-width: 1px; }
+.str .s1 { stroke: var(--ink); stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 0.7s var(--ease); }
+.has-str { position: relative; border-top-color: transparent !important; }
+.has-str-end { border-bottom-color: transparent !important; }
 
-    .mono { font-family: var(--font-mono); }
-    .serif { font-family: var(--font-serif); }
-    .display { font-family: var(--font-display); }
+/* 17. 첫 화면을 지나서 위로 스크롤하면 메뉴가 내려온다 */
+.bar { position: fixed; left: 0; right: 0; top: 0; z-index: 70; background: var(--bg); border-bottom: 1px solid var(--line); transform: translateY(-102%); visibility: hidden; transition: transform 0.55s var(--ease), visibility 0s 0.55s; }
+.bar.on { transform: none; visibility: visible; transition: transform 0.55s var(--ease); }
+.bar .top { padding-top: 13px; padding-bottom: 13px; }
 
-    .eyebrow {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--accent-soft);
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .eyebrow::before {
-      content: "";
-      display: inline-block;
-      width: 18px;
-      height: 1px;
-      background: var(--accent-soft);
-    }
+/* 18. 밤 화면에서는 마우스가 등불이 된다. 가까운 곳은 그대로 밝고 먼 곳은 어두워진다 */
+.lamp { position: fixed; inset: 0; z-index: 90; pointer-events: none; opacity: 0; transition: opacity 0.9s ease;
+  background: radial-gradient(circle at var(--lx, 50%) var(--ly, 38%), rgba(4, 7, 16, 0) 0, rgba(4, 7, 16, 0) calc(var(--lr, 3000px) * 0.4), rgba(4, 7, 16, 0.46) var(--lr, 3000px), rgba(4, 7, 16, 0.5) 100%); }
+:root[data-theme="ink"] .lamp { opacity: 1; }
 
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-family: var(--font-mono);
-      font-size: 10.5px;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      padding: 4px 8px;
-      border: 1px solid var(--rule-strong);
-      color: var(--fg-muted);
-      background: transparent;
-      white-space: nowrap;
-    }
-    .badge--verified {
-      color: var(--ok-fg);
-      border-color: var(--ok-border);
-      background: var(--ok-bg);
-    }
-    .badge--verify {
-      color: var(--warn-fg);
-      border-color: var(--warn-border);
-      background: var(--warn-bg);
-    }
-    .badge--neutral {
-      color: var(--fg-muted);
-      border-color: var(--rule);
-      background: transparent;
-    }
+/* 첫 화면: 표지처럼. 11. 제자리에 붙어 있고 본문이 그 위로 올라온다 */
+.stack { position: relative; z-index: 1; }
+.hero { position: relative; background: var(--bg); }
+@media (min-height: 600px) { .hero { position: sticky; top: 0; z-index: 1; } }
+.hero-in { display: flex; flex-direction: column; min-height: 100vh; min-height: var(--vh, 100svh); transform-origin: 50% 38%; transform: translateY(calc(var(--hp, 0) * -5vh)) scale(calc(1 - var(--hp, 0) * 0.07)); opacity: calc(1 - var(--hp, 0) * 1.2); }
+.top { display: flex; justify-content: space-between; align-items: center; padding-top: 30px; }
+.me { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+.me span { margin-left: 10px; font-weight: 400; color: var(--soft); }
+.top nav { display: flex; align-items: center; gap: 30px; font-size: 14.5px; color: var(--soft); }
+.top nav a { transition: color 0.3s; }
+.top nav a:hover { color: var(--ink); }
+/* 10. 낮과 밤을 바꾸는 단추 */
+.mode { width: 30px; height: 30px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; transition: border-color 0.3s, transform 0.6s var(--ease); }
+.mode:hover { border-color: var(--ink); }
+.mode i { width: 12px; height: 12px; border: 1px solid var(--ink); border-radius: 50%; background: linear-gradient(90deg, var(--ink) 50%, transparent 50%); transition: transform 0.8s var(--ease); }
+:root[data-theme="ink"] .mode i { transform: rotate(180deg); }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      letter-spacing: 0.04em;
-      padding: 11px 18px;
-      border: 1px solid var(--rule-strong);
-      background: transparent;
-      color: var(--fg);
-      cursor: pointer;
-      transition: background-color 0.2s var(--ease), border-color 0.2s var(--ease), transform 0.2s var(--ease);
-    }
-    .btn:hover { background: var(--bg-panel); border-color: var(--accent-soft); }
-    .btn--primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #f2f1eb;
-    }
-    .btn--primary:hover { background: #3b6f57; border-color: #668a73; }
-    .btn--ghost { border-color: var(--rule); color: var(--fg-muted); padding: 8px 12px; font-size: 11px; }
-    .btn--ghost:hover { color: var(--fg); border-color: var(--rule-strong); }
+.mid { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 64px 0 72px; }
+.say { position: relative; }
+.eyebrow { margin-bottom: clamp(18px, 2.2vw, 30px); font-family: var(--ital); font-style: italic; font-weight: 400; font-size: clamp(17px, 1.5vw, 21px); color: var(--soft); }
+.hero h1 { font-family: var(--serif); font-weight: 300; font-size: clamp(27px, 5.05vw, 76px); line-height: 1.36; letter-spacing: -0.04em; text-wrap: balance; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.hero h1 em { font-style: normal; color: var(--accent); }
+.ln { display: block; overflow: hidden; }
+.ln > span { display: block; animation: rise 1.2s 0.9s var(--ease) both; }
+.ln:nth-child(2) > span { animation-delay: 1.02s; }
+@keyframes rise { from { transform: translateY(100%); opacity: 0; } }
+/* 1. 스크립트가 켜져 있으면 줄 대신 글자 하나씩 올린다 */
+html.js .ln > span { animation: none; }
+html.js .say h1 .c { opacity: 0; transform: translateY(0.9em) rotate(6deg); transform-origin: left bottom; }
+html.js .say h1.go .c { opacity: 1; transform: none; transition: opacity 0.7s ease, transform 1.05s var(--ease); transition-delay: calc(var(--i) * 34ms + 1.05s); }
+.base { display: flex; justify-content: space-between; align-items: baseline; gap: 12px 40px; flex-wrap: wrap; padding: 20px 0 32px; border-top: 1px solid var(--line); font-size: 14.5px; color: var(--soft); animation: fade 1.2s 1.8s ease both; }
+@keyframes fade { from { opacity: 0; } }
+.note { display: inline-flex; align-items: baseline; gap: 10px; color: var(--ink); text-wrap: balance; }
+.note i { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); transform: translateY(-2px); }
+.cue { display: none; align-items: center; gap: 12px; font-family: var(--ital); font-style: italic; font-size: 14px; color: var(--faint); }
+.cue i { position: relative; width: 44px; height: 1px; background: var(--line); overflow: hidden; }
+.cue i::after { content: ''; position: absolute; inset: 0; background: var(--ink); animation: cue 2.4s var(--inout) infinite; }
+@keyframes cue { 0% { transform: translateX(-101%); } 55%, 100% { transform: translateX(101%); } }
+@media (min-width: 1100px) { .cue { display: inline-flex; } }
 
-    /* Header */
-    .site-header {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      height: var(--nav-h);
-      background: color-mix(in srgb, var(--bg) 88%, transparent);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--rule);
-    }
-    .header-inner {
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 12px;
-      flex-shrink: 0;
-    }
-    .brand-mark {
-      width: 28px;
-      height: 28px;
-      display: grid;
-      place-items: center;
-      border: 1px solid var(--rule-strong);
-      background: var(--bg-panel);
-    }
-    .brand-text {
-      display: flex;
-      flex-direction: column;
-      line-height: 1.1;
-    }
-    .brand-name {
-      font-family: var(--font-display);
-      font-weight: 800;
-      font-size: 14px;
-      letter-spacing: 0.14em;
-    }
-    .brand-sub {
-      font-family: var(--font-mono);
-      font-size: 9px;
-      letter-spacing: 0.1em;
-      color: var(--fg-subtle);
-      text-transform: uppercase;
-    }
+/* 2. 돋보기: 첫 화면을 반대 색으로 한 벌 더 겹쳐 두고, 마우스 자리만 둥글게 보여 준다. 누르면 전체가 뒤집힌다 */
+.alt { position: absolute; inset: 0; z-index: 2; background: var(--bg); color: var(--ink); pointer-events: none; clip-path: circle(var(--r, 0px) at var(--x, 50%) var(--y, 50%)); }
+.alt .base { animation: none; }
+.alt .eyebrow { font-family: var(--serif); font-style: normal; font-weight: 300; }
+.alt h1 { font-family: var(--ital); font-style: italic; font-weight: 300; letter-spacing: -0.025em; }
 
-    .nav-links {
-      display: none;
-      align-items: center;
-      gap: 22px;
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      letter-spacing: 0.04em;
-      color: var(--fg-muted);
-    }
-    .nav-links a {
-      position: relative;
-      padding: 4px 0;
-      transition: color 0.18s ease;
-    }
-    .nav-links a:hover, .nav-links a.active { color: var(--fg); }
-    .nav-links a.active::after {
-      content: "";
-      position: absolute;
-      left: 0; right: 0; bottom: -2px;
-      height: 1px;
-      background: var(--accent-soft);
-    }
-    @media (min-width: 1024px) { .nav-links { display: flex; } }
+/* 3. 돌아가는 대상 표시. 잡아서 끌면 따라오고 놓으면 튕겨 돌아간다 */
+.seal { position: absolute; right: 0; top: -22px; display: block; width: clamp(112px, 10.4vw, 150px); aspect-ratio: 1; color: var(--ink); cursor: grab; touch-action: none; user-select: none; -webkit-user-drag: none; animation: fade 1.2s 2.1s ease both; }
+.seal.drag { cursor: grabbing; }
+.seal svg { display: block; width: 100%; height: 100%; animation: spin 38s linear infinite; }
+html.js .seal svg { animation: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.seal text { font-family: var(--sans); font-size: 7.1px; font-weight: 500; fill: currentColor; }
+.seal b { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--serif); font-weight: 400; font-size: clamp(18px, 1.65vw, 24px); letter-spacing: -0.03em; color: var(--accent); transition: transform 0.5s var(--ease); }
+.seal:hover b, .seal.drag b { transform: scale(1.14); }
 
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-    .icon-btn {
-      width: 36px;
-      height: 36px;
-      border: 1px solid var(--rule);
-      background: transparent;
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      color: var(--fg-muted);
-      transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
-    }
-    .icon-btn:hover { border-color: var(--accent-soft); color: var(--fg); background: var(--bg-panel); }
-    .menu-toggle { display: grid; }
-    @media (min-width: 1024px) { .menu-toggle { display: none; } }
+/* 본문은 첫 화면 위로 올라오는 한 장이다 */
+main { position: relative; z-index: 3; background: var(--bg); box-shadow: 0 -1px 0 var(--line), 0 -46px 90px -56px rgba(0, 0, 0, calc(var(--hp, 0) * 0.34)); padding-bottom: clamp(72px, 9vw, 150px); }
 
-    .mobile-drawer {
-      display: none;
-      position: fixed;
-      top: var(--nav-h);
-      left: 0; right: 0;
-      background: var(--bg);
-      border-bottom: 1px solid var(--rule-strong);
-      z-index: 39;
-      padding: 18px 24px 26px;
-      box-shadow: var(--shadow);
-    }
-    .mobile-drawer.open { display: block; }
-    .mobile-drawer a {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 12px 0;
-      border-bottom: 1px solid var(--rule);
-      font-family: var(--font-mono);
-      font-size: 13px;
-      color: var(--fg-muted);
-    }
-    .mobile-drawer a:last-child { border-bottom: none; }
-    .mobile-drawer a:hover { color: var(--fg); }
+/* 5. 스크롤에 맞춰 낱말이 진해지는 문단. 중요한 낱말에는 밑줄이 그어진다 */
+.claim { padding-top: clamp(84px, 10vw, 168px); }
+.claim p { max-width: 22em; font-family: var(--serif); font-weight: 300; font-size: clamp(22px, 3.1vw, 46px); line-height: 1.5; letter-spacing: -0.04em; }
+.claim em { font-style: normal; }
+html:not(.js) .claim em { background: linear-gradient(var(--accent), var(--accent)) no-repeat 0 94% / 100% 1.5px; }   /* 스크립트가 꺼져 있으면 밑줄이 처음부터 그어져 있다 */
+html.js .claim .wd { opacity: 0.16; transition: opacity 0.6s ease; }
+html.js .claim .wd.lit { opacity: 1; }
+.claim .wd.key { background: linear-gradient(var(--accent), var(--accent)) no-repeat 0 94% / 100% 1.5px; }
+html.js .claim .wd.key { background-size: 0% 1.5px; transition: opacity 0.6s ease, background-size 1s var(--ease) 0.25s; }
+html.js .claim .wd.key.lit { background-size: 100% 1.5px; }
 
-    /* Sections */
-    .section {
-      padding: 84px 0;
-      border-bottom: 1px solid var(--rule);
-    }
-    @media (min-width: 768px) { .section { padding: 108px 0; } }
+/* 구역: 왼쪽에 이름표가 붙어 따라오고, 오른쪽에 내용 */
+.sec { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); column-gap: 40px; padding-top: clamp(84px, 10vw, 168px); }
+.label { position: sticky; top: 34px; align-self: start; }
+.label h2 { font-family: var(--ital); font-style: italic; font-weight: 400; font-size: clamp(21px, 1.9vw, 27px); line-height: 1.2; letter-spacing: -0.01em; }
+.label p { margin-top: 8px; font-size: 13.5px; color: var(--faint); }
 
-    .section-head {
-      display: grid;
-      gap: 16px;
-      margin-bottom: 48px;
-    }
-    @media (min-width: 900px) {
-      .section-head {
-        grid-template-columns: 1fr auto;
-        align-items: end;
-        gap: 32px;
-      }
-    }
-    .section-title {
-      font-family: var(--font-display);
-      font-size: clamp(28px, 3.6vw, 42px);
-      font-weight: 700;
-      letter-spacing: -0.025em;
-      line-height: 1.15;
-      margin: 12px 0 0;
-    }
-    .section-desc {
-      max-width: 560px;
-      color: var(--fg-muted);
-      font-size: 14.5px;
-      margin: 0;
-    }
+/* 숫자판: 숫자가 세로로 굴러서 바뀐다 (7. 수상 연도, 12. 프로젝트 순번) */
+.od { display: inline-flex; height: 1em; line-height: 1; overflow: hidden; vertical-align: top; }
+.od .col { display: block; transition: transform 1.8s var(--ease); transition-delay: calc(var(--k, 0) * 120ms + 0.1s); }
+.od .col i { display: block; height: 1em; font-style: normal; }
+html.js .rv.in .od .col { transform: translateY(calc(var(--d) * -1em)); }
+.spy .od { vertical-align: -0.12em; color: var(--ink); }
+.spy .od .col { transform: translateY(calc(var(--d) * -1em)); transition: transform 0.7s var(--ease); transition-delay: 0s; }
 
-    /* Hero */
-    .hero {
-      position: relative;
-      padding: 64px 0 80px;
-      border-bottom: 1px solid var(--rule);
-      overflow: hidden;
-    }
-    @media (min-width: 900px) { .hero { padding: 92px 0 104px; } }
-    .hero-grid {
-      display: grid;
-      gap: 48px;
-      align-items: center;
-    }
-    @media (min-width: 960px) {
-      .hero-grid { grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.75fr); gap: 56px; }
-    }
-    .hero-kicker {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 24px;
-    }
-    .hero-title {
-      font-family: var(--font-display);
-      font-weight: 800;
-      font-size: clamp(38px, 6.2vw, 72px);
-      line-height: 1.04;
-      letter-spacing: -0.035em;
-      margin: 0 0 18px;
-    }
-    .hero-title .italic-accent {
-      font-family: var(--font-serif);
-      font-style: italic;
-      font-weight: 400;
-      color: var(--accent-soft);
-      letter-spacing: -0.015em;
-    }
-    .hero-tagline {
-      font-family: var(--font-serif);
-      font-size: clamp(18px, 2vw, 22px);
-      color: var(--fg);
-      margin: 0 0 14px;
-    }
-    .hero-sub {
-      color: var(--fg-muted);
-      font-size: 14.5px;
-      max-width: 580px;
-      margin: 0 0 32px;
-    }
-    .hero-cta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 36px;
-    }
-    .hero-meta-row {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 0;
-      border-top: 1px solid var(--rule);
-      border-left: 1px solid var(--rule);
-    }
-    @media (min-width: 640px) { .hero-meta-row { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-    .meta-cell {
-      padding: 14px 16px;
-      border-right: 1px solid var(--rule);
-      border-bottom: 1px solid var(--rule);
-    }
-    .meta-label {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      letter-spacing: 0.1em;
-      color: var(--fg-subtle);
-      text-transform: uppercase;
-      margin-bottom: 4px;
-    }
-    .meta-value {
-      font-family: var(--font-mono);
-      font-size: 13px;
-      color: var(--fg);
-      font-weight: 500;
-    }
+/* 프로젝트. 올린 줄만 남고 나머지는 흐려진다. 누르면 그 줄이 화면 전체로 펼쳐진다 */
+.work li { position: relative; border-top: 1px solid var(--line); transition: opacity 0.45s ease; }
+.work li:last-child { border-bottom: 1px solid var(--line); }
+.work li::before { content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: var(--ink); transform: scaleX(0); transform-origin: left; transition: transform 0.7s var(--ease); }
+.work li:hover::before, .work li:focus-within::before, .work li.active::before { transform: scaleX(1); }
+/* 줄이 얹힌 뒤에는 진해지는 선도 줄이 맡는다 */
+.work li.has-str::before { display: none; }
+.work li:hover > .str:not(.end) .s1, .work li:focus-within > .str:not(.end) .s1, .work li.active > .str:not(.end) .s1, .work li.peeked > .str:not(.end) .s1 { stroke-dashoffset: 0; }
+.work a { display: block; padding: 34px 0 40px; }
+.work .meta { display: flex; justify-content: space-between; gap: 20px; font-size: 13.5px; color: var(--faint); }
+.work .meta i { margin-right: 12px; font-family: var(--ital); font-style: italic; font-size: 15px; color: var(--soft); }
+.work h3 { margin-top: 12px; font-family: var(--serif); font-weight: 400; font-size: clamp(22px, 2.45vw, 35px); line-height: 1.4; letter-spacing: -0.04em; text-wrap: balance; transition: transform 0.6s var(--ease); }
+.work a:hover h3 { transform: translateX(10px); }
+.work h3 .go { display: inline-block; margin-left: 0.4em; font-family: var(--ital); font-size: 0.8em; color: var(--accent); opacity: 0; transform: translate(-8px, 6px); transition: opacity 0.4s, transform 0.5s var(--ease); }
+.work a:hover .go, .work a:focus-visible .go, .work li.active .go { opacity: 1; transform: none; }
+.work p { margin-top: 14px; max-width: 36em; color: var(--text); text-wrap: pretty; }   /* pretty: 마지막 줄에 낱말 하나만 남지 않게 줄을 나눈다(지원하는 브라우저에서) */
+.work .facts { margin-top: 14px; font-size: 14px; color: var(--soft); }
+.work .facts b { font-weight: 600; color: var(--ink); }
+/* 6. 마우스를 따라오는 카드 */
+.peek { position: fixed; left: 0; top: 0; z-index: 60; width: 248px; padding: 22px 24px 20px; background: var(--bg); color: var(--ink); pointer-events: none; opacity: 0; transform: translate3d(var(--px, 0px), var(--py, 0px), 0) rotate(var(--pr, 0deg)) scale(var(--ps, 0.6)); transform-origin: 0 0; transition: opacity 0.25s; }
+.peek.on { opacity: 1; }
+.peek b { display: block; font-family: var(--serif); font-weight: 300; font-size: 58px; line-height: 1.08; letter-spacing: -0.04em; white-space: nowrap; }
+.peek span { display: block; margin-top: 10px; font-size: 13px; color: var(--soft); }
+.peek i { position: absolute; right: 18px; top: 16px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
 
-    /* Abstract Evidence Graph Visual */
-    .hero-visual {
-      border: 1px solid var(--rule-strong);
-      background: var(--bg-elev);
-      position: relative;
-      display: flex;
-      flex-direction: column;
-    }
-    .visual-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 14px;
-      border-bottom: 1px solid var(--rule);
-      font-family: var(--font-mono);
-      font-size: 10.5px;
-      letter-spacing: 0.08em;
-      color: var(--fg-subtle);
-    }
-    .canvas-wrap {
-      position: relative;
-      width: 100%;
-      height: 310px;
-      background:
-        linear-gradient(var(--rule) 1px, transparent 1px),
-        linear-gradient(90deg, var(--rule) 1px, transparent 1px);
-      background-size: 32px 32px;
-      background-position: -1px -1px;
-    }
-    .canvas-wrap canvas { display: block; width: 100%; height: 100%; }
-    .visual-footer {
-      padding: 10px 14px;
-      border-top: 1px solid var(--rule);
-      font-family: var(--font-mono);
-      font-size: 10.5px;
-      color: var(--fg-muted);
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-    }
+/* 수상. 대상은 한 줄 전체를 쓰고, 나머지는 그 아래에 나란히 선다 */
+.awards { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: 0 40px; }   /* --cols: 빌드가 수상 수를 보고 정한다(넷이면 2) */
+.awards li { padding: 24px 0 40px; border-top: 1px solid var(--line); }
+.awards .best { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 14px 40px; padding: 30px 0 60px; }
+.awards .best .yr { margin-left: -0.04em; font-size: clamp(76px, 11.4vw, 168px); letter-spacing: -0.05em; }
+.awards .best .what { padding-bottom: clamp(4px, 1vw, 16px); }
+.awards .best .grade { margin-top: 0; font-size: clamp(30px, 3.5vw, 50px); }
+/* 연도가 다 굴러 올라온 뒤에 인주색 점이 도장처럼 찍힌다 */
+html.js .awards .best .grade::after { transform: scale(0); transition: transform 0.6s cubic-bezier(0.3, 1.7, 0.5, 1) 1.7s; }
+html.js .awards .best.in .grade::after { transform: scale(1); }
+.awards .yr { font-family: var(--serif); font-weight: 300; font-size: clamp(30px, 3.3vw, 48px); line-height: 1; letter-spacing: -0.02em; color: var(--ghost); }
+.awards .grade { margin-top: 16px; font-family: var(--serif); font-weight: 400; font-size: clamp(23px, 2.3vw, 33px); line-height: 1.3; letter-spacing: -0.03em; }
+.awards .best .grade::after { content: ''; display: inline-block; width: 6px; height: 6px; margin-left: 10px; border-radius: 50%; background: var(--accent); vertical-align: 0.55em; }
+.awards .best .yr { color: var(--ink); }
+.awards p { margin-top: 10px; font-size: 14.5px; line-height: 1.62; color: var(--soft); }
 
-    /* Lab Scope Strip */
-    .scope-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      border-top: 1px solid var(--rule);
-      border-left: 1px solid var(--rule);
-    }
-    @media (min-width: 640px) { .scope-grid { grid-template-columns: repeat(2, 1fr); } }
-    @media (min-width: 1024px) { .scope-grid { grid-template-columns: repeat(3, 1fr); } }
-    .scope-card {
-      padding: 26px 24px;
-      border-right: 1px solid var(--rule);
-      border-bottom: 1px solid var(--rule);
-      background: var(--bg);
-      transition: background-color 0.2s var(--ease);
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .scope-card:hover { background: var(--bg-elev); }
-    .scope-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--fg-subtle);
-    }
-    .scope-title {
-      font-family: var(--font-display);
-      font-weight: 700;
-      font-size: 17px;
-      letter-spacing: -0.01em;
-      margin: 0;
-    }
-    .scope-desc {
-      margin: 0;
-      color: var(--fg-muted);
-      font-size: 13.5px;
-    }
-    .scope-tags {
-      margin-top: auto;
-      padding-top: 8px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-    .tag {
-      font-family: var(--font-mono);
-      font-size: 10.5px;
-      color: var(--fg-subtle);
-      border: 1px solid var(--rule);
-      padding: 2px 7px;
-    }
+/* 13. 교육, 자격: 올리거나 누르면 굴러서 뒷면(기관과 날짜)이 나온다 */
+.lists { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px 40px; }
+.lists h3 { padding-bottom: 14px; font-size: 13.5px; color: var(--faint); }
+.lists li { height: 2.05em; overflow: hidden; font-family: var(--serif); font-weight: 400; font-size: clamp(17px, 1.5vw, 20.5px); line-height: 2.05; letter-spacing: -0.03em; cursor: default; }
+.lists .roll { display: block; transition: transform 0.65s var(--ease); }
+.lists .fa, .lists .fb { display: block; height: 2.05em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lists .fb { color: var(--accent); }
+.lists small { margin-left: 10px; font-family: var(--sans); font-size: 13px; letter-spacing: 0; color: var(--faint); }
+.lists li:hover .roll, .lists li:focus-visible .roll, .lists li.flipped .roll { transform: translateY(-50%); }
+.hint { margin-top: 26px; font-size: 13px; color: var(--faint); }
+.hint .t { display: none; }
+@media (hover: none) { .hint .m { display: none; } .hint .t { display: inline; } }
 
-    /* Editorial Featured Projects */
-    .project-list {
-      border-top: 1px solid var(--rule-strong);
-    }
-    .project-row {
-      display: grid;
-      gap: 20px;
-      padding: 36px 0;
-      border-bottom: 1px solid var(--rule);
-      transition: background-color 0.2s var(--ease);
-    }
-    @media (min-width: 900px) {
-      .project-row {
-        grid-template-columns: 110px minmax(0, 1.3fr) minmax(0, 1fr) auto;
-        align-items: start;
-        gap: 32px;
-        padding: 40px 12px;
-      }
-      .project-row:hover { background: var(--bg-elev); }
-    }
-    .project-index {
-      font-family: var(--font-mono);
-      font-size: 12px;
-      color: var(--fg-subtle);
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .project-year { color: var(--fg); font-weight: 600; }
-    .project-name {
-      font-family: var(--font-display);
-      font-size: clamp(20px, 2.2vw, 25px);
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      line-height: 1.25;
-      margin: 0 0 10px;
-    }
-    .project-summary {
-      color: var(--fg-muted);
-      font-size: 14px;
-      margin: 0 0 14px;
-    }
-    .project-meta-block {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      font-size: 13px;
-      color: var(--fg-muted);
-    }
-    .project-meta-label {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--fg-subtle);
-    }
-    .project-actions {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      min-width: 140px;
-    }
+/* 8. 공부한 주제가 흐르는 띠. 스크롤 속도에 따라 빨라지고 기울며, 잡아서 끌 수 있다 */
+.tape { display: block; overflow: hidden; margin-top: clamp(84px, 10vw, 168px); padding: clamp(16px, 2vw, 28px) 0 clamp(20px, 2.4vw, 34px); background: var(--bg); color: var(--ink); white-space: nowrap; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-drag: none; }
+.tape.drag { cursor: grabbing; }
+.run { display: inline-flex; will-change: transform; animation: tape 70s linear infinite; }
+html.js .run { animation: none; }
+@keyframes tape { to { transform: translateX(-50%); } }
+.run span { display: inline-flex; align-items: center; font-family: var(--serif); font-weight: 300; font-size: clamp(38px, 6.6vw, 100px); line-height: 1.2; letter-spacing: -0.045em; }
+.run span:nth-child(even) { font-family: var(--ital); font-style: italic; letter-spacing: -0.02em; color: transparent; -webkit-text-stroke: 1px var(--ink); }
+.run span::after { content: ''; flex: none; width: 0.13em; height: 0.13em; margin: 0 0.42em; border-radius: 50%; background: var(--accent); }
+/* 낱말에 올리면 색이 찬다 */
+@media (hover: hover) {
+  .run span { transition: color 0.4s ease; }
+  .run span:nth-child(odd):hover { color: var(--accent); }
+  .run span:nth-child(even):hover { color: var(--ink); }
+}
+.tape-note { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 24px; padding-top: 16px; font-size: 14px; color: var(--soft); }
+.tape-note a { color: var(--ink); }
 
-    .audit-note {
-      margin-top: 28px;
-      padding: 18px 22px;
-      border: 1px solid var(--warn-border);
-      background: var(--warn-bg);
-      font-size: 13px;
-      color: var(--fg-muted);
-      display: grid;
-      gap: 8px;
-    }
-    .audit-note strong { color: var(--warn-fg); font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
+/* 14. 끝: 본문이 걷히면서 밑에 있던 연락처가 드러난다. 9. 메일 주소가 물결친다 */
+.contact { position: sticky; bottom: 0; z-index: 0; background: var(--bg); color: var(--ink); }
+.contact-in { padding-top: clamp(72px, 9vw, 140px); padding-bottom: 36px; transform-origin: 50% 100%; transform: scale(calc(0.93 + var(--fp, 1) * 0.07)); opacity: calc(0.15 + var(--fp, 1) * 0.85); }
+.contact h2 { font-family: var(--ital); font-style: italic; font-weight: 400; font-size: clamp(21px, 1.9vw, 27px); color: var(--soft); }
+.mailrow { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 28px; margin-top: clamp(16px, 2vw, 28px); }
+.mail { font-family: var(--serif); font-weight: 300; font-size: clamp(23px, 4.3vw, 62px); line-height: 1.3; letter-spacing: -0.035em; overflow-wrap: anywhere; transition: color 0.35s; }
+.mail:hover { color: var(--accent); }
+.mail:hover .c { animation: hop 0.75s var(--ease) both; animation-delay: calc(var(--i) * 22ms); }
+@keyframes hop { 35% { transform: translateY(-0.2em); } }
+.copy { position: relative; padding: 8px 16px; border: 1px solid var(--line); border-radius: 999px; font-size: 13.5px; color: var(--soft); transition: border-color 0.3s, color 0.3s, background-color 0.3s; }
+.copy:hover { border-color: var(--ink); color: var(--ink); }
+.copy.done { border-color: var(--accent); background: var(--accent); color: var(--bg); }
+.spark { position: fixed; left: 0; top: 0; z-index: 97; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: var(--accent); pointer-events: none; }
+.links { display: flex; flex-wrap: wrap; gap: 10px 32px; margin-top: clamp(28px, 3vw, 44px); font-size: 15px; color: var(--soft); }
+.links a { transition: color 0.3s; }
+.links a:hover { color: var(--ink); }
+.foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 20px; margin-top: clamp(56px, 7vw, 104px); padding-top: 18px; border-top: 1px solid var(--line); font-size: 13px; color: var(--faint); }
 
-    /* Interactive Forensic Terminal */
-    .terminal-shell {
-      border: 1px solid var(--rule-strong);
-      background: var(--bg-console);
-      color: #f2f1eb;
-      box-shadow: var(--shadow);
-    }
-    .terminal-bar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      padding: 12px 16px;
-      border-bottom: 1px solid rgba(242, 241, 235, 0.14);
-      background: #141916;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: #a8b0aa;
-    }
-    .terminal-dots {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .terminal-dot {
-      width: 9px;
-      height: 9px;
-      border: 1px solid rgba(242, 241, 235, 0.35);
-      background: transparent;
-    }
-    .terminal-dot--accent { background: #668a73; border-color: #668a73; }
-    .terminal-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      padding: 12px 16px;
-      border-bottom: 1px solid rgba(242, 241, 235, 0.09);
-      background: #101412;
-    }
-    .cmd-chip {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      padding: 4px 9px;
-      border: 1px solid rgba(242, 241, 235, 0.16);
-      background: transparent;
-      color: #a8b0aa;
-      cursor: pointer;
-      transition: all 0.16s ease;
-    }
-    .cmd-chip:hover { color: #f2f1eb; border-color: #668a73; background: rgba(49, 93, 73, 0.25); }
-    .terminal-output {
-      height: 360px;
-      overflow-y: auto;
-      padding: 18px 20px;
-      font-family: var(--font-mono);
-      font-size: 12.5px;
-      line-height: 1.65;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-    .t-line { margin-bottom: 10px; }
-    .t-prompt { color: #668a73; font-weight: 600; }
-    .t-cmd { color: #f2f1eb; }
-    .t-muted { color: #a8b0aa; }
-    .t-head { color: #f2f1eb; font-weight: 600; }
-    .t-warn { color: #d9b672; }
-    .t-ok { color: #99bca5; }
-    .t-err { color: #e28f83; }
-    .terminal-input-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 12px 16px;
-      border-top: 1px solid rgba(242, 241, 235, 0.14);
-      background: #121714;
-    }
-    .terminal-input {
-      flex: 1;
-      background: transparent;
-      border: none;
-      color: #f2f1eb;
-      font-family: var(--font-mono);
-      font-size: 13px;
-      padding: 4px 0;
-      outline: none;
-    }
-    .terminal-input::placeholder { color: #737c75; }
-    .terminal-hint {
-      padding: 8px 16px;
-      border-top: 1px solid rgba(242, 241, 235, 0.08);
-      font-family: var(--font-mono);
-      font-size: 10.5px;
-      color: #737c75;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 8px;
-    }
+/* 15. 프로젝트 상세: 누른 줄의 자리에서 화면 전체로 펼쳐진다 */
+html.js .cases { display: none; }
+.cases { padding-top: clamp(84px, 10vw, 168px); }
+.cases .case + .case { margin-top: 96px; padding-top: 64px; border-top: 1px solid var(--line); }
+.sheet { position: fixed; inset: 0; z-index: 85; background: var(--bg); color: var(--ink); overflow-y: auto; overscroll-behavior: contain; visibility: hidden; pointer-events: none; clip-path: inset(var(--it, 45%) var(--ir, 0px) var(--ib, 45%) var(--il, 0px)); transition: clip-path 0.85s var(--inout), visibility 0s 0.85s; }
+.sheet.open { visibility: visible; pointer-events: auto; clip-path: inset(0px 0px 0px 0px); transition: clip-path 0.85s var(--inout); }
+.sheet-bar { position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 20px var(--side); background: var(--bg); border-bottom: 1px solid var(--line); font-size: 14.5px; color: var(--soft); }
+.sheet-bar button { padding: 4px 0; transition: color 0.3s; }
+.sheet-bar button:hover { color: var(--ink); }
+.sheet-bar .where { display: flex; align-items: center; gap: 22px; }
+.sheet-bar .idx { font-family: var(--ital); font-style: italic; font-size: 16px; color: var(--ink); }
+.sheet-body { max-width: 1100px; margin: 0 auto; padding: clamp(44px, 7vw, 104px) var(--side) clamp(80px, 10vw, 150px); transition: opacity 0.25s ease; }
+.sheet-body.swap { opacity: 0; }
+html.js .sheet-body > * { opacity: 0; transform: translateY(24px); transition: opacity 0.7s ease, transform 0.95s var(--ease); transition-delay: calc(var(--n, 0) * 60ms + 0.5s); }
+html.js .sheet.open .sheet-body > * { opacity: 1; transform: none; }
+.kicker { font-size: 13.5px; color: var(--faint); }
+.kicker i { margin-right: 12px; font-family: var(--ital); font-style: italic; font-size: 15px; color: var(--soft); }
+.case-title { margin-top: 14px; font-family: var(--serif); font-weight: 300; font-size: clamp(27px, 4.3vw, 58px); line-height: 1.34; letter-spacing: -0.04em; text-wrap: balance; }
+.lead { margin-top: 24px; max-width: 34em; font-size: clamp(17px, 1.45vw, 19.5px); color: var(--text); text-wrap: pretty; }
+.nums { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 28px; margin-top: clamp(40px, 5vw, 72px); border-top: 1px solid var(--line); }
+.nums.two { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 520px; }
+.nums div { padding-top: 22px; }
+.nums b { display: block; font-family: var(--serif); font-weight: 300; font-size: clamp(28px, 3.6vw, 52px); line-height: 1.05; letter-spacing: -0.04em; white-space: nowrap; }
+.nums span { display: block; margin-top: 8px; font-size: 13.5px; color: var(--soft); }
+.part { margin-top: clamp(40px, 5vw, 68px); font-family: var(--ital); font-style: italic; font-weight: 400; font-size: 21px; color: var(--soft); }
+.part + p { margin-top: 12px; }
+.case p, .sheet-body p { max-width: 36em; color: var(--text); text-wrap: pretty; }
+.case p + p, .sheet-body p + p { margin-top: 12px; }
+/* 19. 처리 과정: 한 줄로 그린다. 점 하나가 선을 따라 흐르고, 점이 지나는 단계의 이름이 잠깐 켜진다 */
+.flow { --t: 7s; position: relative; display: grid; grid-template-columns: repeat(var(--steps, 5), minmax(0, 1fr)); margin-top: 36px; border-top: 1px solid var(--line); counter-reset: step; }
+.flow::after { content: ''; position: absolute; left: 0; top: -4px; width: 7px; height: 7px; margin-left: -3px; border-radius: 50%; background: var(--accent); animation: flow-x var(--t) linear infinite; }
+@keyframes flow-x { 0% { left: 0; opacity: 0; } 3%, 96% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
+@keyframes flow-y { 0% { top: 0; opacity: 0; } 3%, 96% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
+@keyframes flow-lit { 0%, 9% { color: var(--accent); } 17%, 100% { color: var(--ink); } }
+.flow li { position: relative; padding: 20px 22px 0 0; counter-increment: step; }
+.flow li::before { content: counter(step); display: block; margin-bottom: 6px; font-family: var(--ital); font-style: italic; font-size: 15px; line-height: 1.4; color: var(--faint); }
+.flow li::after { content: ''; position: absolute; left: 0; top: -4px; width: 1px; height: 7px; background: var(--ink); }
+.flow b { display: block; font-family: var(--serif); font-weight: 400; font-size: clamp(17px, 1.5vw, 20.5px); line-height: 1.45; letter-spacing: -0.03em; animation: flow-lit var(--t) linear infinite; animation-delay: calc(var(--k, 0) * var(--t) / var(--steps, 5)); }
+.flow span { display: block; margin-top: 4px; font-size: 13.5px; line-height: 1.55; color: var(--soft); }
+.outs { display: flex; flex-wrap: wrap; gap: 10px 28px; margin-top: 18px; font-size: 15px; }
+.outs a { color: var(--ink); border-bottom: 1px solid var(--faint); transition: color 0.3s, border-color 0.3s; }
+.outs a:hover { color: var(--accent); border-bottom-color: var(--accent); }
 
-    /* Evidence Archive Filter & List */
-    .archive-controls {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      margin-bottom: 28px;
-    }
-    @media (min-width: 860px) {
-      .archive-controls { flex-direction: row; justify-content: space-between; align-items: center; }
-    }
-    .filter-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-    .filter-tab {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      letter-spacing: 0.05em;
-      padding: 7px 12px;
-      border: 1px solid var(--rule);
-      background: transparent;
-      color: var(--fg-muted);
-      cursor: pointer;
-      transition: all 0.18s ease;
-    }
-    .filter-tab:hover { border-color: var(--rule-strong); color: var(--fg); }
-    .filter-tab.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #f2f1eb;
-    }
-    .search-box {
-      display: flex;
-      align-items: center;
-      border: 1px solid var(--rule-strong);
-      background: var(--bg-elev);
-      padding: 0 12px;
-      min-width: 240px;
-    }
-    .search-box input {
-      width: 100%;
-      background: transparent;
-      border: none;
-      padding: 8px 6px;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      outline: none;
-    }
-    .archive-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 16px;
-    }
-    @media (min-width: 720px) { .archive-grid { grid-template-columns: repeat(2, 1fr); } }
-    @media (min-width: 1024px) { .archive-grid { grid-template-columns: repeat(3, 1fr); } }
-    .archive-card {
-      border: 1px solid var(--rule);
-      background: var(--bg-elev);
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .archive-card-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-    .archive-cat {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      letter-spacing: 0.08em;
-      color: var(--accent-soft);
-      text-transform: uppercase;
-    }
-    .archive-card h4 {
-      margin: 0;
-      font-family: var(--font-display);
-      font-size: 15.5px;
-      font-weight: 700;
-      line-height: 1.35;
-    }
-    .archive-card p {
-      margin: 0;
-      font-size: 13px;
-      color: var(--fg-muted);
-    }
-    .archive-foot {
-      margin-top: auto;
-      padding-top: 10px;
-      border-top: 1px solid var(--rule);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-family: var(--font-mono);
-      font-size: 10.5px;
-      color: var(--fg-subtle);
-    }
+/* 화면에 들어올 때 천천히 떠오른다 */
+html.js .rv { opacity: 0; transform: translateY(18px); transition: opacity 1s ease, transform 1.1s var(--ease); transition-delay: calc(var(--i, 0) * 90ms); }
+html.js .rv.in { opacity: 1; transform: none; }
+/* 프로젝트에 올리면 나머지 줄이 흐려진다. 다 떠오른 뒤(.seen)에는 빨리 반응하게 한다 */
+html.js .work li.seen { transition: opacity 0.45s ease; transition-delay: 0s; }
+@media (hover: hover) { html.js .work:hover li.rv.in:not(:hover) { opacity: 0.32; } }
+html.js .work.spying li.rv.in:not(.active) { opacity: 0.45; }
 
-    /* Timeline */
-    .timeline-list {
-      border-left: 1px solid var(--rule-strong);
-      margin-left: 8px;
-      padding-left: 28px;
-      display: grid;
-      gap: 32px;
-    }
-    .timeline-item {
-      position: relative;
-      display: grid;
-      gap: 8px;
-      padding: 20px 22px;
-      border: 1px solid var(--rule);
-      background: var(--bg-elev);
-    }
-    .timeline-item::before {
-      content: "";
-      position: absolute;
-      left: -34px;
-      top: 26px;
-      width: 11px;
-      height: 11px;
-      background: var(--bg);
-      border: 2px solid var(--accent-soft);
-    }
-    .timeline-item--verify::before { border-color: var(--warn-fg); }
-    .timeline-head {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-    .timeline-year {
-      font-family: var(--font-mono);
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--accent-soft);
-    }
-    .timeline-title {
-      font-family: var(--font-display);
-      font-size: 17px;
-      font-weight: 700;
-      margin: 0;
-    }
-    .timeline-desc {
-      margin: 0;
-      color: var(--fg-muted);
-      font-size: 13.5px;
-    }
+/* ?still : 움직임 없이 다 펼친 모습. 캡처할 때 쓴다 */
+html.still .veil { display: none; }
+html.still .base, html.still .seal, html.still .ln > span, html.still .cue i::after { animation: none; }
+html.still .say h1 .c { opacity: 1 !important; transform: none !important; transition: none !important; }
+html.still .rv { opacity: 1; transform: none; transition: none; }
+html.still .od .col, html.still .lists .roll, html.still .peek { transition: none; }
+html.still .claim .wd { opacity: 1; transition: none; background-size: 100% 1.5px; }
+html.still .sheet, html.still .sheet-body > *, html.still .bar, html.still .lamp, html.still .str .s1 { transition: none; }
+html.still .lamp { display: none; }   /* 긴 창으로 찍으면 등불이 아래쪽을 어둡게 덮는다. &lamp= 을 줬을 때만 켠다 */
+html.still .awards .best .grade::after { transform: scale(1); transition: none; }
+html.still .flow::after { animation: none; left: calc(100% * 2 / var(--steps, 5)); }
+html.still .flow b { animation: none; }
+html.still .flow li:nth-child(3) b { color: var(--accent); }
+html .work.peeking li:not(.peeked) { opacity: 0.32; }
+.work li.peeked::before { transform: scaleX(1); }
+.work li.peeked h3 { transform: translateX(10px); }
+.work li.peeked .go { opacity: 1; transform: none; }
 
-    /* Awards Table */
-    .table-wrap {
-      overflow-x: auto;
-      border: 1px solid var(--rule);
-    }
-    table.ledger {
-      width: 100%;
-      border-collapse: collapse;
-      min-width: 680px;
-      font-size: 13.5px;
-    }
-    table.ledger th {
-      text-align: left;
-      font-family: var(--font-mono);
-      font-size: 10.5px;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--fg-subtle);
-      background: var(--bg-panel);
-      padding: 13px 16px;
-      border-bottom: 1px solid var(--rule-strong);
-    }
-    table.ledger td {
-      padding: 15px 16px;
-      border-bottom: 1px solid var(--rule);
-      vertical-align: top;
-      color: var(--fg-muted);
-    }
-    table.ledger tr:last-child td { border-bottom: none; }
-    table.ledger td.primary-cell { color: var(--fg); font-weight: 600; }
-
-    /* Intelligence Dashboard */
-    .dash-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      border-top: 1px solid var(--rule);
-      border-left: 1px solid var(--rule);
-      margin-bottom: 24px;
-    }
-    @media (min-width: 768px) { .dash-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-    .kpi-cell {
-      padding: 24px 20px;
-      border-right: 1px solid var(--rule);
-      border-bottom: 1px solid var(--rule);
-      background: var(--bg-elev);
-    }
-    .kpi-label {
-      font-family: var(--font-mono);
-      font-size: 10.5px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--fg-subtle);
-      margin-bottom: 8px;
-    }
-    .kpi-value {
-      font-family: var(--font-display);
-      font-size: clamp(28px, 3vw, 38px);
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      line-height: 1.05;
-      color: var(--fg);
-    }
-    .kpi-note {
-      font-family: var(--font-mono);
-      font-size: 10.5px;
-      color: var(--fg-subtle);
-      margin-top: 6px;
-    }
-    .dash-toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 20px;
-    }
-    .status-line {
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      color: var(--fg-muted);
-    }
-    .repo-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 14px;
-    }
-    @media (min-width: 768px) { .repo-grid { grid-template-columns: repeat(2, 1fr); } }
-    .repo-card {
-      border: 1px solid var(--rule);
-      background: var(--bg-elev);
-      padding: 18px 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .repo-card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-    .repo-name {
-      font-family: var(--font-mono);
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--fg);
-    }
-    .repo-desc { font-size: 13px; color: var(--fg-muted); margin: 0; }
-    .repo-meta {
-      margin-top: auto;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--fg-subtle);
-    }
-    .lang-bars {
-      margin-top: 20px;
-      border: 1px solid var(--rule);
-      background: var(--bg-elev);
-      padding: 20px;
-    }
-    .lang-bar-track {
-      display: flex;
-      height: 10px;
-      width: 100%;
-      overflow: hidden;
-      background: var(--bg-panel);
-      margin: 12px 0;
-    }
-    .lang-legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--fg-muted);
-    }
-    .lang-dot {
-      display: inline-block;
-      width: 8px;
-      height: 8px;
-      margin-right: 6px;
-    }
-
-    /* Footer */
-    .site-footer {
-      padding: 64px 0 48px;
-      background: var(--bg);
-    }
-    .footer-grid {
-      display: grid;
-      gap: 36px;
-      margin-bottom: 48px;
-    }
-    @media (min-width: 800px) { .footer-grid { grid-template-columns: 1.4fr 1fr 1fr; } }
-    .footer-links {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      font-family: var(--font-mono);
-      font-size: 12.5px;
-      color: var(--fg-muted);
-    }
-    .footer-links a:hover { color: var(--fg); }
-    .footer-bottom {
-      border-top: 1px solid var(--rule);
-      padding-top: 20px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 12px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--fg-subtle);
-    }
-
-    /* Modal */
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 60;
-      background: rgba(8, 10, 9, 0.78);
-      backdrop-filter: blur(6px);
-      padding: 24px 16px;
-      overflow-y: auto;
-      align-items: flex-start;
-      justify-content: center;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal-dialog {
-      width: 100%;
-      max-width: 780px;
-      background: var(--bg);
-      border: 1px solid var(--rule-strong);
-      box-shadow: var(--shadow);
-      margin: 24px auto;
-    }
-    .modal-header {
-      padding: 20px 24px;
-      border-bottom: 1px solid var(--rule);
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 16px;
-    }
-    .modal-body {
-      padding: 24px;
-      display: grid;
-      gap: 20px;
-    }
-    .modal-section {
-      border-top: 1px solid var(--rule);
-      padding-top: 14px;
-    }
-    .modal-section h5 {
-      margin: 0 0 8px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--accent-soft);
-    }
-    .modal-section p, .modal-section li {
-      margin: 0;
-      font-size: 13.5px;
-      color: var(--fg-muted);
-      line-height: 1.65;
-    }
-    .modal-section ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
-
-    /* Toast */
-    .toast {
-      position: fixed;
-      bottom: 24px;
-      right: 24px;
-      z-index: 80;
-      background: var(--bg-panel);
-      border: 1px solid var(--accent-soft);
-      color: var(--fg);
-      font-family: var(--font-mono);
-      font-size: 12px;
-      padding: 12px 18px;
-      box-shadow: var(--shadow);
-      opacity: 0;
-      transform: translateY(10px);
-      pointer-events: none;
-      transition: all 0.22s var(--ease);
-    }
-    .toast.show { opacity: 1; transform: translateY(0); }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; scroll-behavior: auto !important; }
-    }
-  </style>
+@media (max-width: 860px) {
+  .top { padding-top: 20px; }
+  .top nav { gap: 16px; }
+  .me span { display: none; }
+  .mid { padding: 48px 0 56px; }
+  .hero h1 { line-height: 1.42; }
+  .seal { position: relative; right: auto; top: auto; margin-top: 34px; width: 108px; }
+  .base { padding-bottom: 24px; }
+  .sec { grid-template-columns: minmax(0, 1fr); row-gap: 26px; }
+  .label { position: static; display: flex; justify-content: space-between; align-items: baseline; }
+  .label p { margin-top: 0; }
+  .work a { padding: 26px 0 30px; }
+  .work a:hover h3 { transform: none; }
+  .awards, .lists { grid-template-columns: minmax(0, 1fr); }
+  .awards li { padding: 22px 0 30px; }
+  .awards .best { display: block; padding: 22px 0 34px; }
+  .awards .best .what { padding: 0; margin-top: 16px; }
+  .nums { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .nums div { padding-bottom: 8px; }
+  .sheet-bar { padding-top: 14px; padding-bottom: 14px; }
+  .bar .top { padding-top: 10px; padding-bottom: 10px; }
+  /* 처리 과정은 세로로 선다 */
+  .flow { grid-template-columns: minmax(0, 1fr); grid-auto-rows: 1fr; border-top: 0; border-left: 1px solid var(--line); }
+  .flow::after { left: -1px; top: 0; margin: -3px 0 0 -3px; animation-name: flow-y; }
+  .flow li { display: grid; grid-template-columns: 1.7em minmax(0, 1fr); align-content: start; padding: 0 0 20px 20px; }
+  .flow li:last-child { padding-bottom: 2px; }
+  .flow li::before { grid-row: 1 / span 2; margin: 0; line-height: 1.75; }
+  .flow li::after { left: -4px; top: 0.82em; width: 7px; height: 1px; }
+  .flow b, .flow span { grid-column: 2; }
+  html.still .flow::after { left: -1px; top: calc(100% * 2 / var(--steps, 5)); }
+}
+@media (min-width: 861px) and (max-width: 1080px) { .awards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .veil { display: none; }
+  .ln > span, .base, .seal, .seal svg, .run, .cue i::after { animation: none; }
+  html.js .say h1 .c { opacity: 1; transform: none; transition: none; }
+  html.js .rv { opacity: 1; transform: none; transition: none; }
+  html.js .claim .wd { opacity: 1; background-size: 100% 1.5px; }
+  .od .col, .lists .roll, .sheet, html.js .sheet-body > * { transition: none; }
+  .u::after, .work li, .work li::before, .work h3, .work h3 .go, [data-mag] { transition: none; }
+  .mail:hover .c { animation: none; }
+  .hero-in, .contact-in { transform: none; opacity: 1; }
+  .bar, .lamp, .str .s1, .run span { transition: none; }
+  html.js .awards .best .grade::after { transform: scale(1); transition: none; }
+  .flow::after { display: none; }
+  .flow b { animation: none; }
+}
+</style>
 </head>
 <body>
-  <header class="site-header">
-    <div class="container header-inner">
-      <a href="#top" class="brand" aria-label="LIQUEUR Forensic Intelligence Lab 홈">
-        <span class="brand-mark" aria-hidden="true">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-            <path d="M6 4h3.5v13H18v3.5H6V4z" fill="currentColor" />
-            <circle cx="17" cy="7" r="2.5" fill="#668a73" />
-          </svg>
-        </span>
-        <span class="brand-text">
-          <span class="brand-name">LIQUEUR</span>
-          <span class="brand-sub">Forensic Intelligence Lab</span>
-        </span>
-      </a>
+<div class="veil flip" aria-hidden="true"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i><i style="--k:3"></i><i style="--k:4"></i><i style="--k:5"></i><span>Yun Geonwoo, Portfolio</span></div>
+<div class="prog" aria-hidden="true"></div>
+<div class="halo" aria-hidden="true"><span></span></div>
+<div class="peek flip" aria-hidden="true"><i></i><b></b><span></span></div>
+<div class="lamp" aria-hidden="true"></div>
+<div class="bar">
+  <div class="top wrap">
+    <a class="me" href="#top">윤건우<span>Yun Geonwoo</span></a>
+    <nav aria-label="바로 가기">
+      <a class="u" href="#work">Work</a><a class="u" href="#awards">Awards</a><a class="u" href="#contact">Contact</a>
+      <button class="mode" type="button" aria-label="밤 화면으로 바꾸기" aria-pressed="false"><i></i></button>
+    </nav>
+  </div>
+</div>
 
-      <nav class="nav-links" aria-label="주요 메뉴">
-        <a href="#scope">Domains</a>
-        <a href="#projects">Projects</a>
-        <a href="#terminal">Console</a>
-        <a href="#archive">Archive</a>
-        <a href="#timeline">Timeline</a>
-        <a href="#awards">Awards</a>
-        <a href="#dashboard">GitHub</a>
+<div id="top"></div>
+<div class="stack">
+<header class="hero">
+  <div class="hero-in wrap">
+    <div class="top">
+      <a class="me" href="#top" data-mag>윤건우<span>Yun Geonwoo</span></a>
+      <nav>
+        <a class="u" href="#work" data-mag>Work</a><a class="u" href="#awards" data-mag>Awards</a><a class="u" href="#contact" data-mag>Contact</a>
+        <button class="mode" type="button" aria-label="밤 화면으로 바꾸기" aria-pressed="false" data-mag><i></i></button>
       </nav>
-
-      <div class="header-actions">
-        <button id="themeToggle" class="icon-btn" type="button" aria-label="라이트/다크 테마 전환" title="테마 전환">
-          <svg id="themeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <circle cx="12" cy="12" r="4"></circle>
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
-          </svg>
-        </button>
-        <a class="btn btn--ghost" href="https://github.com/Liiiqueur" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-        <button id="menuToggle" class="icon-btn menu-toggle" type="button" aria-label="모바일 메뉴 열기" aria-expanded="false">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <path d="M4 7h16M4 12h16M4 17h16"></path>
-          </svg>
-        </button>
+    </div>
+    <div class="mid">
+      <div class="say">
+        <p class="eyebrow" data-alt="디지털 포렌식">Digital Forensics</p>
+        <h1 aria-label="디지털 포렌식을 공부하는 윤건우입니다."><span class="ln" aria-hidden="true"><span><em>디지털 </em><span class="nb"><em>포렌식</em>을</span></span></span><span class="ln" aria-hidden="true"><span>공부하는 윤건우입니다.</span></span></h1>
+        <p class="sr" lang="en">I&#39;m Yun Geonwoo. I study digital forensics.</p>        <template class="say-en"><span class="ln"><span>I&#39;m Yun Geonwoo.</span></span><span class="ln"><span>I study <em>digital </em><span class="nb"><em>forensics</em>.</span></span></span></template>
+        <a class="seal" href="#awards" draggable="false" data-cursor="잡아 보세요" aria-label="2026 디지털포렌식챌린지 기술공모 부문 대상. 수상 구역으로 가기">
+          <svg viewBox="0 0 100 100" aria-hidden="true"><defs><path id="orbit" d="M50,50 m-41,0 a41,41 0 1,1 82,0 a41,41 0 1,1 -82,0"/></defs><text><textPath href="#orbit" textLength="250" lengthAdjust="spacing">디지털포렌식챌린지 2026 · 기술공모 부문 · 국가정보원 ·</textPath></text></svg>
+          <b>대상</b>
+        </a>
       </div>
     </div>
-  </header>
-
-  <nav id="mobileDrawer" class="mobile-drawer" aria-label="모바일 내비게이션">
-    <a href="#scope"><span>01 / Research Domains</span><span>→</span></a>
-    <a href="#projects"><span>02 / Featured Projects</span><span>→</span></a>
-    <a href="#terminal"><span>03 / Forensic Console</span><span>→</span></a>
-    <a href="#archive"><span>04 / Evidence Archive</span><span>→</span></a>
-    <a href="#timeline"><span>05 / Research Timeline</span><span>→</span></a>
-    <a href="#awards"><span>06 / Achievement Archive</span><span>→</span></a>
-    <a href="#dashboard"><span>07 / GitHub Intelligence</span><span>→</span></a>
-    <a href="#contact"><span>08 / Contact</span><span>→</span></a>
-  </nav>
-
-  <main id="top">
-    <!-- HERO -->
-    <section class="hero">
-      <div class="container">
-        <div class="hero-grid">
-          <div>
-            <div class="hero-kicker">
-              <span class="badge badge--verified">Evidence-Grounded Portfolio</span>
-              <span class="badge badge--neutral">Yun Geonwoo · 윤건우</span>
-              <span class="badge badge--neutral">Gachon Univ. Smart Security</span>
-            </div>
-            <h1 class="hero-title">
-              Reading the traces.<br />
-              <span class="italic-accent">Reconstructing the truth.</span>
-            </h1>
-            <p class="hero-tagline serif">"Every artifact has a story. Every trace deserves investigation."</p>
-            <p class="hero-sub">
-              LIQUEUR는 대한민국의 디지털 포렌식 연구자 윤건우(Liiiqueur)의 독립 연구 아카이브입니다.
-              디스크·데이터베이스·윈도우·모바일 아티팩트와 클라우드 컨테이너 사고 대응, AI 기반 보안 분석 연구를
-              검증 가능한 사실과 재현 가능한 근거 중심으로 기록합니다.
-            </p>
-            <div class="hero-cta">
-              <a href="#projects" class="btn btn--primary">Explore Featured Research</a>
-              <a href="#terminal" class="btn">Launch Forensic Console</a>
-              <a href="#contact" class="btn">Contact & Links</a>
-            </div>
-            <div class="hero-meta-row">
-              <div class="meta-cell">
-                <div class="meta-label">Primary Award</div>
-                <div class="meta-value">DFC 2026 대상</div>
-              </div>
-              <div class="meta-cell">
-                <div class="meta-label">Technical Blog</div>
-                <div class="meta-value">21 Posts (Verified)</div>
-              </div>
-              <div class="meta-cell">
-                <div class="meta-label">Public Repos</div>
-                <div class="meta-value" id="heroRepoCount">8 (Snapshot)</div>
-              </div>
-              <div class="meta-cell">
-                <div class="meta-label">Verification Policy</div>
-                <div class="meta-value">Zero Fake Metrics</div>
-              </div>
-            </div>
-          </div>
-
-          <aside class="hero-visual" aria-label="추상적 디지털 증거 관계 시각화">
-            <div class="visual-header">
-              <span>TOPOLOGY // ABSTRACT TRACE GRAPH</span>
-              <span>NON-EVIDENTIARY</span>
-            </div>
-            <div class="canvas-wrap">
-              <canvas id="traceCanvas" aria-label="노드와 연결선으로 표현된 추상 아티팩트 관계도"></canvas>
-            </div>
-            <div class="visual-footer">
-              <span>Artifact → Hash → Timeline</span>
-              <span id="canvasStatus">Interactive</span>
-            </div>
-          </aside>
-        </div>
-      </div>
-    </section>
-
-    <!-- RESEARCH DOMAINS / LAB SCOPE -->
-    <section id="scope" class="section">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <span class="eyebrow">01 / Research Domains</span>
-            <h2 class="section-title">Laboratory Scope</h2>
-          </div>
-          <p class="section-desc">
-            허위 <code>LIVE</code>·<code>ACTIVE</code> 상태 표시 대신, GitHub 프로필 README와 공개 기사에서 실제로 확인된
-            블로그 주제군 및 프로젝트 연결 여부를 정직하게 표기합니다.
-          </p>
-        </div>
-        <div class="scope-grid" id="scopeGrid"></div>
-      </div>
-    </section>
-
-    <!-- FEATURED RESEARCH -->
-    <section id="projects" class="section">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <span class="eyebrow">02 / Featured Research</span>
-            <h2 class="section-title">Verified Project Index</h2>
-          </div>
-          <p class="section-desc">
-            첨부된 GitHub 프로필 README(<code>Liiiqueur/Liiiqueur</code>)에서 실제 등재가 확인된 핵심 프로젝트 3건입니다.
-            각 항목을 열어 연구 범위와 아키텍처·검증 대기 항목을 확인할 수 있습니다.
-          </p>
-        </div>
-
-        <div class="project-list" id="projectList"></div>
-
-        <div class="audit-note">
-          <strong>Verification Notice · 미확인 프로젝트 분리 안내</strong>
-          <div>
-            초기 기획 메모에 언급된 <code>Insider Exfiltration Forensic Tool</code>, <code>EXIF Location Validator</code>,
-            <code>HxD-Editzer</code>, <code>iOS Forensic Analyzer</code>는 현재 확인된 GitHub 프로필 README 화면에 표시되어 있지 않습니다.
-            임의로 기능이나 성과를 창작하지 않고 <strong>[확인 필요]</strong> 상태로 보류했으며, GitHub API 연동 탭에서 공개 저장소 전체를 실시간 조회해 검증할 수 있습니다.
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- INTERACTIVE FORENSIC TERMINAL -->
-    <section id="terminal" class="section">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <span class="eyebrow">03 / Interactive Forensic Console</span>
-            <h2 class="section-title">Evidence Query Simulator</h2>
-          </div>
-          <p class="section-desc">
-            브라우저 내부에서만 안전하게 동작하는 자체 명령어 시뮬레이터입니다.
-            실제 운영체제 쉘을 실행하지 않으며, <code>Tab</code> 자동완성과 <code>↑/↓</code> 히스토리를 지원합니다.
-          </p>
-        </div>
-
-        <div class="terminal-shell" role="region" aria-label="인터랙티브 포렌식 콘솔">
-          <div class="terminal-bar">
-            <div class="terminal-dots">
-              <span class="terminal-dot terminal-dot--accent"></span>
-              <span class="terminal-dot"></span>
-              <span class="terminal-dot"></span>
-              <span style="margin-left:6px;color:#f2f1eb;">LIQUEUR://evidence-cli</span>
-            </div>
-            <span>MODE: READ-ONLY · SANDBOXED SIMULATOR</span>
-          </div>
-          <div class="terminal-chips" id="terminalChips" aria-label="빠른 명령어 실행"></div>
-          <div class="terminal-output" id="terminalOutput" aria-live="polite"></div>
-          <form class="terminal-input-row" id="terminalForm" autocomplete="off">
-            <span class="t-prompt mono">liqueur@lab:~$</span>
-            <input
-              id="terminalInput"
-              class="terminal-input"
-              type="text"
-              placeholder="help 입력 또는 위 명령어 칩 클릭 (Tab 자동완성 / ↑↓ 히스토리)"
-              aria-label="포렌식 콘솔 명령어 입력"
-              spellcheck="false"
-            />
-            <button type="submit" class="btn btn--ghost" style="color:#f2f1eb;border-color:rgba(242,241,235,0.25);">Run</button>
-          </form>
-          <div class="terminal-hint">
-            <span>지원: help · whoami · about · research · projects · awards · skills · timeline · verify · contact · open &lt;1-3&gt; · clear</span>
-            <span>Client-side only</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- EVIDENCE & RESEARCH ARCHIVE -->
-    <section id="archive" class="section">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <span class="eyebrow">04 / Evidence &amp; Research Archive</span>
-            <h2 class="section-title">Categorized Knowledge Ledger</h2>
-          </div>
-          <p class="section-desc">
-            6개 연구 분야별 자료와 검증 상태를 필터링·검색할 수 있습니다.
-            아직 개별 게시물 원문이 연동되지 않은 영역은 과장 없이 <code>Blog Index</code> 또는 <code>[확인 필요]</code>로 구분합니다.
-          </p>
-        </div>
-
-        <div class="archive-controls">
-          <div class="filter-tabs" id="archiveFilters" role="tablist" aria-label="연구 분야 필터"></div>
-          <div class="search-box">
-            <span class="mono" style="color:var(--fg-subtle);font-size:12px;">/</span>
-            <input id="archiveSearch" type="search" placeholder="키워드 검색 (예: EKS, LLVM, Registry)" aria-label="연구 자료 검색" />
-          </div>
-        </div>
-
-        <div class="archive-grid" id="archiveGrid"></div>
-      </div>
-    </section>
-
-    <!-- RESEARCH TIMELINE -->
-    <section id="timeline" class="section">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <span class="eyebrow">05 / Research Timeline</span>
-            <h2 class="section-title">Chronology (2023–2026)</h2>
-          </div>
-          <p class="section-desc">
-            확인된 프로젝트·수상 기록과 공식 증빙 확인이 필요한 활동 이력을 시각적으로 구분하여 정리했습니다.
-          </p>
-        </div>
-        <div class="timeline-list" id="timelineList"></div>
-      </div>
-    </section>
-
-    <!-- ACHIEVEMENT ARCHIVE -->
-    <section id="awards" class="section">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <span class="eyebrow">06 / Achievement Archive</span>
-            <h2 class="section-title">Awards &amp; Recognition Ledger</h2>
-          </div>
-          <p class="section-desc">
-            보도자료 및 공식 프로필에서 교차 확인된 수상 내역과 증빙 검토 대기 항목을 명확하게 분리합니다.
-          </p>
-        </div>
-        <div class="table-wrap">
-          <table class="ledger">
-            <thead>
-              <tr>
-                <th>Year</th>
-                <th>Competition / Program</th>
-                <th>Award / Status</th>
-                <th>Division &amp; Organizer</th>
-                <th>Verification</th>
-              </tr>
-            </thead>
-            <tbody id="awardsBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- INTELLIGENCE DASHBOARD -->
-    <section id="dashboard" class="section">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <span class="eyebrow">07 / Intelligence Dashboard</span>
-            <h2 class="section-title">GitHub Public Telemetry</h2>
-          </div>
-          <p class="section-desc">
-            초기 화면은 첨부된 GitHub 프로필 스냅샷(공개 저장소 8, 스타 1, 팔로워 1)을 표시합니다.
-            아래 버튼으로 브라우저에서 GitHub REST API 공개 엔드포인트를 직접 조회해 최신 정보로 갱신할 수 있습니다.
-          </p>
-        </div>
-
-        <div class="dash-toolbar">
-          <div class="status-line" id="ghStatus">SOURCE: Verified Profile Snapshot (API 미호출 · 토큰 미사용)</div>
-          <button type="button" id="ghSyncBtn" class="btn btn--primary">Sync Public GitHub API</button>
-        </div>
-
-        <div class="dash-grid">
-          <div class="kpi-cell">
-            <div class="kpi-label">Public Repositories</div>
-            <div class="kpi-value" id="kpiRepos">8</div>
-            <div class="kpi-note" id="kpiReposNote">Snapshot verified</div>
-          </div>
-          <div class="kpi-cell">
-            <div class="kpi-label">Total Stars</div>
-            <div class="kpi-value" id="kpiStars">1</div>
-            <div class="kpi-note" id="kpiStarsNote">Snapshot verified</div>
-          </div>
-          <div class="kpi-cell">
-            <div class="kpi-label">Followers / Following</div>
-            <div class="kpi-value" id="kpiFollow">1 / 1</div>
-            <div class="kpi-note" id="kpiFollowNote">Snapshot verified</div>
-          </div>
-          <div class="kpi-cell">
-            <div class="kpi-label">Technical Blog Posts</div>
-            <div class="kpi-value">21</div>
-            <div class="kpi-note">forliq.tistory.com (README)</div>
-          </div>
-        </div>
-
-        <div id="repoContainer">
-          <div class="repo-grid" id="repoGrid"></div>
-          <div class="lang-bars" id="langBars" hidden>
-            <div class="mono" style="font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--fg-subtle);">
-              Observed Primary Languages (Public Repositories)
-            </div>
-            <div class="lang-bar-track" id="langBarTrack"></div>
-            <div class="lang-legend" id="langLegend"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <!-- FOOTER / CONTACT -->
-  <footer id="contact" class="site-footer">
-    <div class="container">
-      <div class="footer-grid">
-        <div>
-          <span class="eyebrow">08 / Contact &amp; Ecosystem</span>
-          <h2 class="section-title" style="margin-bottom:14px;">LIQUEUR</h2>
-          <p class="section-desc" style="margin-bottom:20px;">
-            디지털 포렌식 연구, 클라우드 컨테이너 사고 대응, 보안 도구 엔지니어링 관련 협업 및 문의는 아래 공식 채널을 통해 연결됩니다.
-          </p>
-          <button type="button" id="copyProfileUrl" class="btn">Copy GitHub Profile URL</button>
-        </div>
-
-        <div>
-          <div class="mono" style="font-size:11px;letter-spacing:0.1em;color:var(--fg-subtle);text-transform:uppercase;margin-bottom:14px;">Official Channels</div>
-          <div class="footer-links">
-            <a href="https://github.com/Liiiqueur" target="_blank" rel="noopener noreferrer">GitHub · @Liiiqueur ↗</a>
-            <a href="https://forliq.tistory.com/" target="_blank" rel="noopener noreferrer">Blog · forliq.tistory.com ↗</a>
-            <a href="https://www.linkedin.com/in/liqueur/" target="_blank" rel="noopener noreferrer">LinkedIn · in/liqueur ↗</a>
-            <a href="https://liiiqueur.github.io/" target="_blank" rel="noopener noreferrer">Portfolio · liiiqueur.github.io ↗</a>
-          </div>
-        </div>
-
-        <div>
-          <div class="mono" style="font-size:11px;letter-spacing:0.1em;color:var(--fg-subtle);text-transform:uppercase;margin-bottom:14px;">Research Philosophy</div>
-          <p style="margin:0;color:var(--fg-muted);font-size:13.5px;">
-            Precision · Integrity · Intelligence · Investigation · Engineering · Reproducibility.
-            확인되지 않은 정보는 채워 넣지 않고 <code>[확인 필요]</code>로 남깁니다.
-          </p>
-        </div>
-      </div>
-
-      <div class="footer-bottom">
-        <span>© 2026 LIQUEUR — Forensic Intelligence Lab · Yun Geonwoo</span>
-        <span>Static-First · Zero Exposed Tokens · Verified Snapshot Baseline</span>
-      </div>
-    </div>
-  </footer>
-
-  <!-- PROJECT DETAIL MODAL -->
-  <div id="projectModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <div class="modal-dialog">
-      <div class="modal-header">
-        <div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-            <span class="badge badge--verified" id="modalBadge">Verified</span>
-            <span class="badge badge--neutral" id="modalYear">2026</span>
-          </div>
-          <h3 id="modalTitle" class="display" style="margin:0;font-size:22px;line-height:1.25;"></h3>
-        </div>
-        <button id="modalClose" class="icon-btn" type="button" aria-label="상세 창 닫기">✕</button>
-      </div>
-      <div class="modal-body" id="modalBody"></div>
+    <div class="base">
+      <span>가천대학교 스마트보안전공</span>
+      <span class="cue" aria-hidden="true">scroll<i></i></span>
+      <a class="note" href="#awards"><i></i><span class="u">2026 국가정보원 디지털포렌식챌린지 기술공모 부문 대상</span></a>
     </div>
   </div>
+</header>
 
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+<main>
+  <section class="claim wrap">
+    <p>국가정보원이 주최한 디지털포렌식챌린지 2026 기술공모 부문에서 <em>대상을</em> 받았습니다. 디스크, 데이터베이스, 윈도우 아티팩트, 모바일 포렌식을 주제로 블로그에 글 <em>21편을</em> 썼습니다.</p>
+  </section>
 
-  <script>
-    (() => {
-      // ---------- Grounded Data Store ----------
-      const DOMAINS = [
-        {
-          code: '01',
-          id: 'windows',
-          title: 'Windows Forensics',
-          status: 'Blog Topic',
-          statusType: 'verified',
-          desc: 'GitHub 프로필 README에서 블로그 작성 주제로 확인된 윈도우 아티팩트 분야입니다.',
-          tags: ['NTFS', 'Registry', 'Event Logs', 'LNK', 'Prefetch', 'ShellBags']
-        },
-        {
-          code: '02',
-          id: 'mobile',
-          title: 'Mobile Forensics',
-          status: 'Blog Topic',
-          statusType: 'verified',
-          desc: '디스크·데이터베이스·윈도우와 함께 블로그 21편의 핵심 주제로 언급된 모바일 포렌식 영역입니다.',
-          tags: ['iOS', 'Android', 'SQLite', 'App Artifacts', 'Backup Analysis']
-        },
-        {
-          code: '03',
-          id: 'cloud',
-          title: 'Cloud Forensics',
-          status: 'Featured Project',
-          statusType: 'verified',
-          desc: 'EKS 컨테이너 환경에서 토큰 탈취부터 로그 훼손까지 재현하고 사건 순서를 재구성하는 연구입니다.',
-          tags: ['AWS', 'EKS', 'CloudTrail', 'Container Forensics', 'JTI · Hash']
-        },
-        {
-          code: '04',
-          id: 'evidence',
-          title: 'Digital Evidence',
-          status: 'Blog Topic',
-          statusType: 'verified',
-          desc: '디스크 및 데이터베이스 기반 증거 수집·무결성 검증·타임라인 재구성 원칙을 다룹니다.',
-          tags: ['Disk', 'Database', 'Hash Verification', 'Timeline Reconstruction']
-        },
-        {
-          code: '05',
-          id: 'binary',
-          title: 'Binary Analysis',
-          status: 'Featured Project',
-          statusType: 'verified',
-          desc: 'C 코드 및 바이너리 취약점을 LLVM IR 기반으로 분석하고 시큐어 코딩 보고서로 출력한 프로젝트와 연결됩니다.',
-          tags: ['LLVM IR', 'C Code', 'Secure Coding', 'Static/Binary']
-        },
-        {
-          code: '06',
-          id: 'ai',
-          title: 'AI & Security',
-          status: 'Featured Project',
-          statusType: 'verified',
-          desc: 'LSTM 기반 취약점 탐지(2024)와 WGAN-GP 데이터 증강 기반 침입 탐지 개선(2023) 연구가 확인됩니다.',
-          tags: ['LSTM', 'WGAN-GP', 'IDS', 'Automated Detection']
-        }
-      ];
+  <a class="tape plane" href="https://forliq.tistory.com" target="_blank" rel="noopener" draggable="false" data-cursor="끌어 보세요" aria-label="블로그 디지털 포렌식 생존일지. 글 21편">
+    <span class="run" aria-hidden="true"><span>Jumplist</span><span>Thumbcache</span><span>UserAssist</span><span>MBR</span><span>GPT</span><span>FAT32</span><span>SQL Server</span><span>iOS</span>
+<span>Jumplist</span><span>Thumbcache</span><span>UserAssist</span><span>MBR</span><span>GPT</span><span>FAT32</span><span>SQL Server</span><span>iOS</span>
+<span>Jumplist</span><span>Thumbcache</span><span>UserAssist</span><span>MBR</span><span>GPT</span><span>FAT32</span><span>SQL Server</span><span>iOS</span>
+<span>Jumplist</span><span>Thumbcache</span><span>UserAssist</span><span>MBR</span><span>GPT</span><span>FAT32</span><span>SQL Server</span><span>iOS</span>
+    </span>
+  </a>
+  <div class="wrap tape-note"><span>블로그에 글로 정리한 것들</span><a class="u" href="https://forliq.tistory.com" target="_blank" rel="noopener">디지털 포렌식 생존일지, 글 21편 ↗</a></div>
 
-      const PROJECTS = [
-        {
-          id: 1,
-          code: 'PRJ-2026-01',
-          year: '2026',
-          title: '클라우드 컨테이너 환경에서의 포렌식 분석 및 사고 대응',
-          englishTitle: 'Cloud Container Forensics & Incident Response (EKS)',
-          domains: ['cloud', 'evidence'],
-          domainLabel: 'Cloud Forensics / Digital Evidence',
-          summary: 'EKS에서 토큰 탈취부터 로그 훼손까지 재현하고, JTI·해시로 사건 순서를 재구성합니다.',
-          tech: ['Amazon EKS', 'JTI Tracking', 'Hash Verification', 'Log Integrity'],
-          role: '[확인 필요 — 팀/개인 기여도 상세는 저장소 README 확인 후 기입]',
-          status: 'Verified (GitHub README)',
-          repoUrl: 'https://github.com/Liiiqueur',
-          details: {
-            overview: 'Kubernetes(Amazon EKS) 환경에서 인증 토큰 탈취 이후 로그 훼손으로 이어지는 침해 시나리오를 재현하고, JTI(JWT ID)와 해시 값을 활용해 사건 순서를 재구성하는 포렌식 분석 프로젝트입니다.',
-            methodology: [
-              '토큰 탈취 → 권한 남용 → 로그 훼손으로 이어지는 공격 흐름 재현 (출처: GitHub README)',
-              'JTI 식별자 및 해시 체인 검증을 통한 이벤트 인과관계·타임라인 재구성'
-            ],
-            integrity: [
-              '로그가 훼손된 상황에서도 식별자(JTI)·해시를 교차 검증해 순서 왜곡 위험을 식별하는 접근',
-              '실제 실험 환경 사양, 탐지 지표(오탐/미탐률), 공개 저장소 개별 URL은 저장소 접근 후 검증 필요'
-            ],
-            gaps: '아키텍처 다이어그램, 실험 환경 명세(Kubernetes 버전·로그 수집기), 정량 평가 결과는 [확인 필요] 항목으로 유지합니다.'
-          }
-        },
-        {
-          id: 2,
-          code: 'PRJ-2024-02',
-          year: '2024',
-          title: 'AI 기반의 소스 및 바이너리 시큐어 코딩 점검 도구',
-          englishTitle: 'AI-Based Source & Binary Secure Coding Inspection Tool',
-          domains: ['binary', 'ai'],
-          domainLabel: 'Binary Analysis / AI & Security',
-          summary: 'C 코드의 취약점을 LLVM IR과 LSTM으로 탐지해 웹과 PDF 보고서로 보여 줍니다.',
-          tech: ['C', 'LLVM IR', 'LSTM', 'Web & PDF Report'],
-          role: '[확인 필요 — 팀/개인 기여도 상세는 저장소 README 확인 후 기입]',
-          status: 'Verified (GitHub README)',
-          repoUrl: 'https://github.com/Liiiqueur',
-          details: {
-            overview: 'C 소스 및 바이너리를 LLVM IR(중간 표현)로 변환한 뒤 LSTM 모델로 취약점 패턴을 탐지하고, 점검 결과를 웹 인터페이스와 PDF 보고서 형태로 제공하는 시큐어 코딩 분석 도구입니다.',
-            methodology: [
-              '소스/바이너리 입력 → LLVM IR 중간 표현 추출',
-              'LSTM 딥러닝 모델 기반 취약점 탐지 수행',
-              '분석 결과를 웹 화면 및 PDF 보고서로 자동 출력'
-            ],
-            integrity: [
-              'IR 레벨 추상화를 통해 컴파일러 환경 차이를 줄이려는 접근',
-              '학습 데이터셋 출처, 지원 CWE 목록, 정확도·재현율 수치는 [확인 필요]'
-            ],
-            gaps: '데이터셋 규모, 오탐/미탐 사례 분석, 실행 데모 링크 및 세부 구현 언어 스택은 저장소 검증 후 보완합니다.'
-          }
-        },
-        {
-          id: 3,
-          code: 'PRJ-2023-03',
-          year: '2023',
-          title: '생성모델(GAN)을 활용한 침입 탐지 모델 개선 프로세스',
-          englishTitle: 'IDS Enhancement Process Using WGAN-GP',
-          domains: ['ai'],
-          domainLabel: 'AI & Security',
-          summary: '예측에 실패한 공격 데이터를 WGAN-GP로 증강해 침입 탐지 모델을 재학습합니다.',
-          tech: ['WGAN-GP', 'Intrusion Detection (IDS)', 'Data Augmentation', 'Retraining Loop'],
-          role: '[확인 필요 — 팀/개인 기여도 상세는 저장소 README 확인 후 기입]',
-          status: 'Verified (GitHub README)',
-          repoUrl: 'https://github.com/Liiiqueur',
-          details: {
-            overview: '기존 침입 탐지 모델이 탐지에 실패한 공격 데이터에 주목하여, WGAN-GP(Wasserstein GAN with Gradient Penalty)로 유사 데이터를 증강하고 모델을 재학습하는 개선 프로세스입니다.',
-            methodology: [
-              '침입 탐지 모델 예측 실패(오분류/미탐) 공격 데이터 식별',
-              'WGAN-GP를 이용한 소수/취약 공격 유형 데이터 증강',
-              '증강 데이터 포함 재학습을 통한 탐지 성능 개선 프로세스 설계'
-            ],
-            integrity: [
-              '증강 데이터가 실제 네트워크 트래픽 분포 및 제약조건을 보존하는지에 대한 한계 점검 필요',
-              '사용 데이터셋(CIC-IDS 등) 및 재학습 전후 F1/Recall 수치는 [확인 필요]'
-            ],
-            gaps: '구체적 실험 수치, 하이퍼파라미터, 재현 스크립트 링크는 저장소 확인 후 채워 넣을 예정입니다.'
-          }
-        }
-      ];
+  <div class="wrap">
+    <section class="sec" id="work">
+      <div class="label rv"><h2>Selected Work</h2><p>프로젝트 <span class="spy">01</span> / 07</p></div>
+      <ol class="work">
+        <li class="rv" data-fig="5/5" data-cap="Pod 교체 후 PVC 파일 해시 일치"><a href="#kisia-whitehacker-2026-container-forensics">
+          <div class="meta"><span><i>01</i>2026 기업수요기반 화이트해커 양성과정</span><span>2026</span></div>
+          <h3>클라우드 컨테이너 환경에서의 포렌식 분석 및 사고 대응<span class="go" aria-hidden="true">↗</span></h3>
+          <p>EKS에서 토큰 탈취부터 로그 훼손까지 재현하고, <span class="nb">JTI·해시로 사건</span> 순서를 재구성합니다.</p>
+          <div class="facts">3인 팀 · <span class="nb">자료 조사,</span> <span class="nb">환경 구축,</span> <span class="nb">공격 시나리오 정의,</span> <span class="nb">타임라인·포렌식 분석</span> 담당 · Pod 교체 후 PVC 파일 해시 일치 <b>5/5</b></div>
+        </a></li>
+        <li class="rv" style="--i: 1" data-fig="90%" data-cap="정확도"><a href="#hanium-2024-secure-coding">
+          <div class="meta"><span><i>02</i>2024년 한이음 ICT멘토링</span><span>2024</span></div>
+          <h3>AI 기반의 소스 및 바이너리 시큐어 코딩 점검 도구<span class="go" aria-hidden="true">↗</span></h3>
+          <p>C 코드의 취약점을 LLVM IR과 LSTM으로 탐지해 웹과 PDF 보고서로 보여 줍니다.</p>
+          <div class="facts">5인 팀 · 웹 개발 담당 · 정확도 <b data-count="90" data-unit="%">90%</b></div>
+        </a></li>
+        <li class="rv" style="--i: 2" data-fig="94.55%" data-cap="재현율"><a href="#ai-security-2023-swat-ids">
+          <div class="meta"><span><i>03</i>2023 AI보안 기술개발 교육과정 네트워크반</span><span>2023</span></div>
+          <h3>생성모델(GAN)을 활용한 <span class="nb">침입 탐지 모델</span> 개선 프로세스<span class="go" aria-hidden="true">↗</span></h3>
+          <p>예측에 실패한 공격 데이터를 WGAN-GP로 증강해 침입 탐지 모델을 재학습합니다.</p>
+          <div class="facts">4인 팀 · XSS 데이터 전처리, 생성 데이터 검증 담당 · 재현율 <b data-count="94.55" data-unit="%">94.55%</b></div>
+        </a></li>
+        <li class="rv" style="--i: 3" data-fig="2인" data-cap="동아리 팀 프로젝트"><a href="#pay1oad-insider-exfil-2026">
+          <div class="meta"><span><i>04</i>Pay1oad 2026년 1학기 팀 프로젝트</span><span>2026</span></div>
+          <h3>내부자 정보유출 행위 포렌식 도구<span class="go" aria-hidden="true">↗</span></h3>
+          <p>Windows 11 아티팩트로 행위 타임라인을 재구성하고 유출 가능성을 평가합니다.</p>
+          <div class="facts">2인 팀 · <span class="nb">아티팩트·시나리오 설계,</span> 행위 <span class="nb">패턴·위험도 기준</span> 정의 담당</div>
+        </a></li>
+        <li class="rv" style="--i: 4" data-fig="8인" data-cap="동아리 팀 프로젝트"><a href="#pay1oad-ios-forensic-analyzer">
+          <div class="meta"><span><i>05</i>Pay1oad 2025년 1학기 팀 프로젝트</span><span>2025</span></div>
+          <h3>iOS Forensic Analyzer<span class="go" aria-hidden="true">↗</span></h3>
+          <p>iOS 백업을 복호화하고 기본 아티팩트와 메신저 애플리케이션을 분석합니다.</p>
+          <div class="facts">8인 팀 · <span class="nb">문자·캘린더·연락처·통화 기록</span> 분석, 오류 수정 담당</div>
+        </a></li>
+        <li class="rv" style="--i: 5" data-fig="6인" data-cap="교육과정 팀 프로젝트"><a href="#whs-1-windows-bughunting">
+          <div class="meta"><span><i>06</i>화이트햇 스쿨 1기</span><span>2024</span></div>
+          <h3>윈도우 소프트웨어 버그헌팅<span class="go" aria-hidden="true">↗</span></h3>
+          <p>퍼징 학습 뒤 리버싱과 오디팅으로 상용 이미지 뷰어의 취약점을 찾았습니다.</p>
+          <div class="facts">6인 팀 · 퍼징, 리버싱(일부) 담당</div>
+        </a></li>
+        <li class="rv" style="--i: 6" data-fig="6인" data-cap="팀으로 해커톤에 참가"><a href="#kisia-hackathon-2023-masking">
+          <div class="meta"><span><i>07</i>제1회 KISIA 정보보호 해커톤</span><span>2023</span></div>
+          <h3>개인정보 선택적 마스킹 어플리케이션<span class="go" aria-hidden="true">↗</span></h3>
+          <p>사진과 영상에서 얼굴과 글자를 인식하고, 선택한 부분만 마스킹합니다.</p>
+          <div class="facts">6인 팀 · 블러 처리 담당</div>
+        </a></li>
+      </ol>
+    </section>
 
-      const ARCHIVE_ITEMS = [
-        {
-          cat: 'cloud',
-          catLabel: 'Cloud Forensics',
-          title: 'EKS 토큰 탈취·로그 훼손 재현 및 JTI·해시 타임라인 재구성',
-          desc: 'GitHub 프로필 README 등재 프로젝트(2026). 컨테이너 환경에서의 증거 무결성과 사건 순서 검증.',
-          status: 'verified',
-          source: 'GitHub README',
-          link: 'https://github.com/Liiiqueur'
-        },
-        {
-          cat: 'binary',
-          catLabel: 'Binary Analysis',
-          title: 'LLVM IR + LSTM 기반 C 코드 취약점 점검 도구',
-          desc: 'GitHub 프로필 README 등재 프로젝트(2024). 웹 및 PDF 보고서 출력 파이프라인.',
-          status: 'verified',
-          source: 'GitHub README',
-          link: 'https://github.com/Liiiqueur'
-        },
-        {
-          cat: 'ai',
-          catLabel: 'AI & Security',
-          title: 'WGAN-GP 데이터 증강 기반 침입 탐지 모델 개선',
-          desc: 'GitHub 프로필 README 등재 프로젝트(2023). 예측 실패 공격 샘플 중심 재학습 프로세스.',
-          status: 'verified',
-          source: 'GitHub README',
-          link: 'https://github.com/Liiiqueur'
-        },
-        {
-          cat: 'windows',
-          catLabel: 'Windows Forensics',
-          title: '윈도우 아티팩트 블로그 연구 기록 (21편 중 일부)',
-          desc: 'README에서 확인된 핵심 작성 주제군. 개별 글 제목 및 URL은 티스토리 RSS/크롤링 확인 필요.',
-          status: 'verify',
-          source: 'forliq.tistory.com',
-          link: 'https://forliq.tistory.com/'
-        },
-        {
-          cat: 'mobile',
-          catLabel: 'Mobile Forensics',
-          title: '모바일 포렌식 블로그 연구 기록 (21편 중 일부)',
-          desc: 'README에서 확인된 핵심 작성 주제군. 개별 게시물 목록은 직접 확인 후 연결 예정.',
-          status: 'verify',
-          source: 'forliq.tistory.com',
-          link: 'https://forliq.tistory.com/'
-        },
-        {
-          cat: 'evidence',
-          catLabel: 'Digital Evidence',
-          title: '디스크 & 데이터베이스 포렌식 블로그 연구 기록',
-          desc: 'README에서 확인된 핵심 작성 주제군. 파일시스템·DB 구조 분석 노트 아카이브.',
-          status: 'verify',
-          source: 'forliq.tistory.com',
-          link: 'https://forliq.tistory.com/'
-        }
-      ];
+    <section class="sec" id="awards">
+      <div class="label rv"><h2>Awards</h2><p>수상 5</p></div>
+      <ul class="awards" style="--cols: 2">
+        <li class="best rv"><div class="yr" data-roll>2026</div><div class="what"><div class="grade">대상</div><p>디지털포렌식챌린지 기술공모 부문<br>국가정보원</p></div></li>
+        <li class="rv"><div class="yr" data-roll>2026</div><div class="grade">장려상</div><p>KDFS Challenge<br>한국디지털포렌식학회</p></li>
+        <li class="rv" style="--i: 1"><div class="yr" data-roll>2024</div><div class="grade">3위</div><p>Pay1oad Welcome CTF<br>가천대학교 Pay1oad</p></li>
+        <li class="rv" style="--i: 2"><div class="yr" data-roll>2024</div><div class="grade">입선</div><p>한이음 ICT멘토링 공모전<br>한국정보산업연합회</p></li>
+        <li class="rv" style="--i: 3"><div class="yr" data-roll>2023</div><div class="grade">우수상</div><p>AI보안 기술개발 교육과정<br>한국정보보호산업협회</p></li>
+      </ul>
+    </section>
 
-      const TIMELINE = [
-        {
-          year: '2026',
-          title: '국제 디지털포렌식 챌린지 2026 — 기술공모 부문 대상 (국가정보원장상)',
-          desc: '가천대학교 윤건우 수상. K-디지털포렌식 위크 2026 개회식 시상(보안뉴스 2026-11-10 보도 확인).',
-          verified: true,
-          badge: 'Verified · Boannews'
-        },
-        {
-          year: '2026',
-          title: '클라우드 컨테이너 환경에서의 포렌식 분석 및 사고 대응',
-          desc: 'Amazon EKS 환경에서 토큰 탈취~로그 훼손 재현, JTI·해시 기반 사건 순서 재구성 프로젝트.',
-          verified: true,
-          badge: 'Verified · GitHub README'
-        },
-        {
-          year: '2026',
-          title: 'KDFS Challenge 장려상',
-          desc: '기획 메모에 기재된 수상 항목. 공식 수상 명단/증빙 확인 후 확정 반영 예정.',
-          verified: false,
-          badge: '증빙 확인 필요'
-        },
-        {
-          year: '2025',
-          title: 'Digital Forensics 연구 및 블로그 아카이브 축적',
-          desc: '디스크·데이터베이스·윈도우·모바일 포렌식 주제 블로그 21편 작성(연도별 발행 분포 확인 필요).',
-          verified: false,
-          badge: '세부 일자 확인 필요'
-        },
-        {
-          year: '2024',
-          title: 'AI 기반의 소스 및 바이너리 시큐어 코딩 점검 도구',
-          desc: 'C 코드 취약점을 LLVM IR + LSTM으로 탐지해 웹/PDF 보고서로 출력하는 프로젝트.',
-          verified: true,
-          badge: 'Verified · GitHub README'
-        },
-        {
-          year: '2024',
-          title: 'Pay1oad Welcome CTF 3위 / 한이음 ICT멘토링',
-          desc: '기획 메모 기재 이력. 공식 상장/참여 확인서 및 역할 범위 검증 필요.',
-          verified: false,
-          badge: '증빙 확인 필요'
-        },
-        {
-          year: '2023',
-          title: '생성모델(GAN)을 활용한 침입 탐지 모델 개선 프로세스',
-          desc: '예측 실패 공격 데이터를 WGAN-GP로 증강해 침입 탐지 모델을 재학습하는 연구 프로젝트.',
-          verified: true,
-          badge: 'Verified · GitHub README'
-        },
-        {
-          year: '2023',
-          title: 'AI 보안 기술개발 교육과정 우수상',
-          desc: '기획 메모 기재 이력. 수료/수상 공식 명칭 및 주최 기관 증빙 확인 필요.',
-          verified: false,
-          badge: '증빙 확인 필요'
-        }
-      ];
-
-      const AWARDS = [
-        {
-          year: '2026',
-          name: '국제 디지털포렌식 챌린지 2026',
-          award: '대상 (국가정보원장상)',
-          org: '기술공모 부문 · 국가정보원, 국가보안기술연구소 등 공동 주최',
-          verified: true,
-          source: '보안뉴스(2026-11-10) 확인'
-        },
-        {
-          year: '2026',
-          name: 'KDFS Challenge',
-          award: '장려상 [확인 필요]',
-          org: '주최/부문/팀·개인 구분 증빙 확인 필요',
-          verified: false,
-          source: '미검증'
-        },
-        {
-          year: '2024',
-          name: 'Pay1oad Welcome CTF',
-          award: '3위 [확인 필요]',
-          org: '주최/부문/팀·개인 구분 증빙 확인 필요',
-          verified: false,
-          source: '미검증'
-        },
-        {
-          year: '2024',
-          name: '한이음 ICT멘토링',
-          award: '관련 성과 [확인 필요]',
-          org: '프로젝트명·수상 등급·본인 역할 확인 필요',
-          verified: false,
-          source: '미검증'
-        },
-        {
-          year: '2023',
-          name: 'AI 보안 기술개발 교육과정',
-          award: '우수상 [확인 필요]',
-          org: '정식 과정명·주관 기관 증빙 확인 필요',
-          verified: false,
-          source: '미검증'
-        }
-      ];
-
-      const DEFAULT_REPO_CARDS = [
-        {
-          name: 'Liiiqueur/Liiiqueur',
-          desc: 'GitHub 프로필 README — 윤건우(가천대 스마트보안전공), 2026 DFC 대상, 프로젝트 3건 소개.',
-          lang: 'Markdown',
-          meta: 'Verified via screenshot'
-        },
-        {
-          name: 'Cloud Container Forensics (2026)',
-          desc: 'EKS 토큰 탈취~로그 훼손 재현 및 JTI·해시 타임라인 재구성. 정확한 저장소명은 API 동기화 시 표시.',
-          lang: '[Sync required]',
-          meta: 'Profile README link'
-        },
-        {
-          name: 'AI Secure Coding Inspection Tool (2024)',
-          desc: 'LLVM IR + LSTM 기반 C 취약점 탐지 및 웹/PDF 보고서 생성. 정확한 저장소명은 API 동기화 시 표시.',
-          lang: '[Sync required]',
-          meta: 'Profile README link'
-        },
-        {
-          name: 'GAN-Enhanced IDS Process (2023)',
-          desc: 'WGAN-GP 기반 예측 실패 공격 데이터 증강·재학습. 정확한 저장소명은 API 동기화 시 표시.',
-          lang: '[Sync required]',
-          meta: 'Profile README link'
-        }
-      ];
-
-      // ---------- Toast Utility ----------
-      let toastTimer = null;
-      function showToast(msg) {
-        const el = document.getElementById('toast');
-        el.textContent = msg;
-        el.classList.add('show');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
-      }
-
-      // ---------- Theme Toggle ----------
-      const htmlEl = document.documentElement;
-      const themeToggle = document.getElementById('themeToggle');
-      function applyTheme(t) {
-        htmlEl.setAttribute('data-theme', t);
-        try { localStorage.setItem('liqueur_theme', t); } catch (_) {}
-        const icon = document.getElementById('themeIcon');
-        if (t === 'light') {
-          icon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
-        } else {
-          icon.innerHTML = '<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>';
-        }
-      }
-      let savedTheme = 'dark';
-      try { savedTheme = localStorage.getItem('liqueur_theme') || 'dark'; } catch (_) {}
-      applyTheme(savedTheme);
-      themeToggle.addEventListener('click', () => {
-        applyTheme(htmlEl.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
-      });
-
-      // ---------- Mobile Drawer ----------
-      const menuToggle = document.getElementById('menuToggle');
-      const mobileDrawer = document.getElementById('mobileDrawer');
-      menuToggle.addEventListener('click', () => {
-        const open = mobileDrawer.classList.toggle('open');
-        menuToggle.setAttribute('aria-expanded', String(open));
-      });
-      mobileDrawer.querySelectorAll('a').forEach(a => {
-        a.addEventListener('click', () => {
-          mobileDrawer.classList.remove('open');
-          menuToggle.setAttribute('aria-expanded', 'false');
-        });
-      });
-
-      // ---------- Render Domains ----------
-      document.getElementById('scopeGrid').innerHTML = DOMAINS.map(d => `
-        <article class="scope-card">
-          <div class="scope-top">
-            <span>DOMAIN ${d.code}</span>
-            <span class="badge ${d.statusType === 'verified' ? 'badge--verified' : 'badge--verify'}">${d.status}</span>
+    <section class="sec" id="study">
+      <div class="label rv"><h2>Education</h2><p>교육과 자격</p></div>
+      <div>
+        <div class="lists">
+          <div class="rv">
+            <h3>교육</h3>
+            <ul>
+              <li tabindex="0"><span class="roll"><span class="fa">기업수요기반 화이트해커 양성과정<small>2026</small></span><span class="fb">한국정보보호산업협회<small>2026-10-01 – 11-30</small></span></span></li>
+              <li tabindex="0"><span class="roll"><span class="fa">K-Shield 주니어 기초 과정<small>2026 · 80시간</small></span><span class="fb">한국인터넷진흥원<small>2026-03-09 – 06-30</small></span></span></li>
+              <li tabindex="0"><span class="roll"><span class="fa">침해사고 대응훈련 6개 과정<small>2025 · 140시간</small></span><span class="fb">한국인터넷진흥원<small>2025-10-29 – 12-09</small></span></span></li>
+              <li tabindex="0"><span class="roll"><span class="fa">화이트햇 스쿨 1기<small>2023 – 2024</small></span><span class="fb">한국정보기술연구원<small>2023-09-01 – 2024-03-22</small></span></span></li>
+              <li tabindex="0"><span class="roll"><span class="fa">AI보안 기술개발 교육과정<small>2023</small></span><span class="fb">한국정보보호산업협회<small>2023-06-26 – 11-10</small></span></span></li>
+            </ul>
           </div>
-          <h3 class="scope-title">${d.title}</h3>
-          <p class="scope-desc">${d.desc}</p>
-          <div class="scope-tags">${d.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
-        </article>
-      `).join('');
-
-      // ---------- Render Featured Projects ----------
-      const projectList = document.getElementById('projectList');
-      projectList.innerHTML = PROJECTS.map(p => `
-        <article class="project-row">
-          <div class="project-index">
-            <span class="project-year">${p.year}</span>
-            <span>${p.code}</span>
+          <div class="rv" style="--i: 1">
+            <h3>자격과 논문</h3>
+            <ul>
+              <li tabindex="0"><span class="roll"><span class="fa">사무자동화산업기사<small>2026</small></span><span class="fb">한국산업인력공단<small>2026-09-11 · 국가기술자격</small></span></span></li>
+              <li tabindex="0"><span class="roll"><span class="fa">ADsP(데이터 분석 준전문가)<small>2026</small></span><span class="fb">한국데이터산업진흥원<small>2026-03-06 · 국가공인</small></span></span></li>
+              <li tabindex="0"><span class="roll"><span class="fa">정보보안산업기사<small>2025</small></span><span class="fb">한국방송통신전파진흥원<small>2025-12-19 · 국가기술자격</small></span></span></li>
+              <li tabindex="0"><span class="roll"><span class="fa">네트워크관리사 2급<small>2024</small></span><span class="fb">한국정보통신자격협회<small>2024-10-08</small></span></span></li>
+              <li tabindex="0"><span class="roll"><span class="fa">리눅스마스터 2급<small>2024</small></span><span class="fb">한국정보통신진흥협회<small>2024-10-04 · 국가공인</small></span></span></li>
+              <li tabindex="0"><span class="roll"><span class="fa">ACK 2024 학술발표대회 논문 게재<small>2024</small></span><span class="fb">한국정보처리학회<small>2024-11-01 · 공저</small></span></span></li>
+            </ul>
           </div>
-          <div>
-            <h3 class="project-name">${p.title}</h3>
-            <p class="project-summary">${p.summary}</p>
-            <div style="display:flex;flex-wrap:wrap;gap:6px;">
-              ${p.tech.map(t => `<span class="tag">${t}</span>`).join('')}
-            </div>
-          </div>
-          <div class="project-meta-block">
-            <div>
-              <div class="project-meta-label">Domain</div>
-              <div>${p.domainLabel}</div>
-            </div>
-            <div>
-              <div class="project-meta-label">Verification</div>
-              <span class="badge badge--verified" style="margin-top:4px;">${p.status}</span>
-            </div>
-          </div>
-          <div class="project-actions">
-            <button type="button" class="btn btn--primary" data-open-project="${p.id}">Inspect Brief</button>
-            <a href="${p.repoUrl}" target="_blank" rel="noopener noreferrer" class="btn btn--ghost">GitHub Profile ↗</a>
-          </div>
-        </article>
-      `).join('');
+        </div>
+        <p class="hint rv"><span class="m">항목에 마우스를 올리면 발급 기관과 날짜가 나옵니다.</span><span class="t">항목을 누르면 발급 기관과 날짜가 나옵니다.</span></p>
+      </div>
+    </section>
+  </div>
 
-      // ---------- Project Detail Modal ----------
-      const modal = document.getElementById('projectModal');
-      const modalClose = document.getElementById('modalClose');
-      function openProjectModal(id) {
-        const p = PROJECTS.find(x => x.id === Number(id));
-        if (!p) return;
-        document.getElementById('modalBadge').textContent = p.status;
-        document.getElementById('modalYear').textContent = `${p.code} · ${p.year}`;
-        document.getElementById('modalTitle').textContent = p.title;
-        document.getElementById('modalBody').innerHTML = `
-          <div class="mono" style="font-size:12px;color:var(--fg-subtle);">${p.englishTitle}</div>
-          <div class="modal-section">
-            <h5>01 / Overview</h5>
-            <p>${p.details.overview}</p>
-          </div>
-          <div class="modal-section">
-            <h5>02 / Methodology (Verified Scope)</h5>
-            <ul>${p.details.methodology.map(m => `<li>${m}</li>`).join('')}</ul>
-          </div>
-          <div class="modal-section">
-            <h5>03 / Evidence Integrity &amp; Limitations</h5>
-            <ul>${p.details.integrity.map(m => `<li>${m}</li>`).join('')}</ul>
-          </div>
-          <div class="modal-section">
-            <h5>04 / Pending Verification</h5>
-            <p style="color:var(--warn-fg);">${p.details.gaps}</p>
-          </div>
-          <div class="modal-section">
-            <h5>05 / Contribution Role</h5>
-            <p>${p.role}</p>
-          </div>
-          <div style="display:flex;flex-wrap:wrap;gap:10px;padding-top:8px;">
-            <a class="btn btn--primary" href="${p.repoUrl}" target="_blank" rel="noopener noreferrer">Open GitHub (@Liiiqueur) ↗</a>
-            <button type="button" class="btn" id="modalCopyBtn">Copy Project Citation</button>
-          </div>
-        `;
-        document.getElementById('modalCopyBtn').addEventListener('click', () => {
-          copyText(`${p.title} (${p.year}) — Yun Geonwoo (Liiiqueur), ${p.repoUrl}`);
-        });
-        modal.classList.add('open');
-        modalClose.focus();
-      }
-      function closeProjectModal() {
-        modal.classList.remove('open');
-      }
-      projectList.addEventListener('click', e => {
-        const btn = e.target.closest('[data-open-project]');
-        if (btn) openProjectModal(btn.dataset.openProject);
-      });
-      modalClose.addEventListener('click', closeProjectModal);
-      modal.addEventListener('click', e => { if (e.target === modal) closeProjectModal(); });
-      document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('open')) closeProjectModal(); });
+  <!-- 프로젝트 상세. 스크립트가 켜져 있으면 눌렀을 때 화면 전체로 펼쳐지고, 꺼져 있으면 여기 그대로 보인다 -->
+  <div class="cases wrap">
+    <article class="case" id="kisia-whitehacker-2026-container-forensics">
+      <p class="kicker"><i>01</i>2026 기업수요기반 화이트해커 양성과정 · 2026-10 – 2026-11 · 3인 팀</p>
+      <h2 class="case-title">클라우드 컨테이너 환경에서의 포렌식 분석 및 사고 대응</h2>
+      <p class="lead">Amazon EKS 실습 환경에서 토큰 탈취부터 데이터 유출, 로그 훼손까지 이어지는 침해를 재현하고, 토큰 JTI와 파일 <span class="nb">SHA-256</span> 해시, 시각으로 서로 다른 계층의 기록을 이어 사건 순서를 재구성한 팀 프로젝트입니다.</p>
+      <div class="nums two">
+        <div><b>5/5</b><span>Pod 교체 후 PVC 파일 해시 일치</span></div>
+        <div><b data-count="0" data-unit="건">0건</b><span>공격 시간대 탐지 도구 경보</span></div>
+      </div>
+      <h3 class="part">Problem</h3>
+      <p>Kubernetes는 운영자가 정해 둔 상태를 유지하려고 컨테이너 재시작, Pod 대체, 점진 교체, 복제본 수 조절을 자동으로 수행하고, 이 과정에서 실행 상태와 컨테이너 내부 파일이 바뀝니다. 사고 기록은 애플리케이션, 제어 영역, 네트워크, 볼륨에 나뉘어 남고, 수집원마다 기록 범위와 식별자가 다릅니다.</p>
+      <h3 class="part">Approach</h3>
+      <p>공격 시나리오는 MITRE ATT&amp;CK 기법(T1190, T1552.001, T1609, T1083, T1565.001, T1560.001, T1048.003, T1070)으로 구성했습니다. 공격 단말의 요청이 표적 리스너에 도달하고, 표적 ServiceAccount 토큰을 확보해 탈취 토큰으로 Kubernetes API에 접근했습니다. 이어서 표적 환경을 탐색하고 표적 CSV에 시험 행을 추가한 뒤, 데이터를 아카이브로 압축해 모의 수신지로 전송하고 로컬 로그 파일을 변경했습니다.</p>
+      <p>표적 워크로드와 같은 기준 데이터를 가진 대조군을 함께 두었고, 유출 수신지는 클러스터 안의 모의 수신 서버로 대신했습니다. 단계마다 EKS 감사 로그, CloudTrail, VPC Flow Logs, Container Insights 중앙 로그, 리스너 로그와 <span class="nb">파일·토큰 해시를</span> 수집하고, 확보 시점에 <span class="nb">SHA-256</span> 해시를 기록했습니다.</p>
+      <p>스냅샷 완료 후 표적 Pod를 삭제해 컨테이너가 새로 뜨는 상황을 만들고, 교체 전후의 컨테이너 내부 파일, 프로세스 메모리, PVC 파일을 비교했습니다.</p>
+      <ol class="flow" style="--steps: 5" aria-label="처리 과정">
+        <li style="--k: 0"><b>실습 환경</b><span>표적·대조군 워크로드</span></li>
+        <li style="--k: 1"><b>공격 재현</b><span>토큰 탈취부터 로그 훼손까지</span></li>
+        <li style="--k: 2"><b>증거 수집</b><span>로그·파일·해시</span></li>
+        <li style="--k: 3"><b>Pod 교체</b><span>교체 전후 비교</span></li>
+        <li style="--k: 4"><b>사건 재구성</b><span>시각·JTI·해시로 연결</span></li>
+      </ol>
+      <h3 class="part">My part</h3>
+      <p>자료 조사, 환경 구축, 공격 시나리오 정의, <span class="nb">타임라인·포렌식 분석을</span> 담당했습니다. 공격 실행은 팀장이, 플레이북과 증거 수집기 제작은 다른 팀원이 맡았습니다.</p>
+      <p>AWS 실습 환경을 구축하고 EKS 클러스터 접근과 IAM 권한 구성을 검증했습니다. 공격 진행 과정을 UTC 기준으로 정렬해 타임라인을 재구성하면서 ServiceAccount 토큰의 JTI와 EKS 감사 로그의 <span class="nb">credential-id를</span> 비교했고, Pod 교체 전후의 임시 파일, 프로세스 상태, PVC 파일을 비교했습니다.</p>
+      <h3 class="part">Outcome</h3>
+      <p>탈취한 토큰의 JTI와 EKS 감사 로그의 <span class="nb">credential-id가</span> 같아 API 접근이 동일 자격 증명으로 이뤄진 것을 확인했고, 송수신 파일의 <span class="nb">SHA-256이</span> 같아 모의 수신 서버로 전송된 아카이브를 확인했습니다. 표적 CSV는 대조군과 달리 해시가 바뀌었습니다. 이렇게 시각, JTI, 해시로 전 단계를 하나의 사건 흐름으로 연결했습니다.</p>
+      <p>Pod 교체 후 임시 파일은 소실되었고, PVC 파일 5개는 해시가 일치했습니다. 공격 시간대에 탐지 도구(Falco, GuardDuty)의 경보는 없었고, 사건은 애플리케이션 로그와 파일 해시로 재구성했습니다. 로그 훼손 단계는 변경 기록은 확인했지만 행위자 귀속에는 한계가 있었습니다. 결과는 상황별 수집 순서를 담은 플레이북과 증거 수집기로 정리했습니다.</p>
+    </article>
+    <article class="case" id="hanium-2024-secure-coding">
+      <p class="kicker"><i>02</i>2024년 한이음 ICT멘토링 · 2024-04 – 2024-10 · 5인 팀</p>
+      <h2 class="case-title">AI 기반의 소스 및 바이너리 시큐어 코딩 점검 도구</h2>
+      <p class="lead">취약 코드와 안전한 코드를 학습한 모델로 C 코드의 취약점을 탐지하고, 점검 결과를 웹과 PDF 보고서로 보여 주는 도구입니다.</p>
+      <div class="nums">
+        <div><b data-count="90" data-unit="%">90%</b><span>정확도</span></div>
+        <div><b data-count="87" data-unit="%">87%</b><span>정밀도</span></div>
+        <div><b data-count="93" data-unit="%">93%</b><span>재현율</span></div>
+        <div><b data-count="90" data-unit="%">90%</b><span>F1 스코어</span></div>
+      </div>
+      <h3 class="part">Problem</h3>
+      <p>소스코드 정적 분석은 자동화된 점검이 가능하지만, 오탐과 미탐이 발생해 보안 전문가의 검증이 필요합니다.</p>
+      <h3 class="part">Approach</h3>
+      <p>소스코드를 LLVM IR로 변환해 모델에 학습시켰습니다. NIST Juliet Test Suite의 <span class="nb">CWE-121(Stack-based</span> Buffer Overflow) 코드 10,375개를 Word2Vec으로 벡터화하고 양방향 LSTM으로 학습했습니다.</p>
+      <p>ARM 아키텍처 펌웨어는 라즈베리파이 4에서 컴파일했고, 디컴파일에는 오픈소스 RetDec을 사용했습니다.</p>
+      <ol class="flow" style="--steps: 5" aria-label="처리 과정">
+        <li style="--k: 0"><b>C 코드</b><span>Juliet CWE-121, 10,375개</span></li>
+        <li style="--k: 1"><b>LLVM IR</b><span>변환 후 변수명과 숫자를 통일</span></li>
+        <li style="--k: 2"><b>Word2Vec</b><span>토큰 벡터화</span></li>
+        <li style="--k: 3"><b>양방향 LSTM</b><span>취약 코드와 안전한 코드를 학습</span></li>
+        <li style="--k: 4"><b>웹 · PDF</b><span>점검 결과 출력</span></li>
+      </ol>
+      <h3 class="part">My part</h3>
+      <p>웹 개발을 담당했습니다. 2024년 7월에 웹의 초기 판(파일 업로드 화면과 점검 결과 칸의 틀)을 만들었고, 최종 화면은 다른 웹 개발 담당이 만들었습니다.</p>
+      <h3 class="part">Outcome</h3>
+      <p>2024년 한이음 ICT멘토링 공모전에서 입선했고, 같은 내용으로 ACK 2024 학술발표대회에 논문을 게재했습니다(공저).</p>
+      <div class="outs"><a href="https://www.youtube.com/watch?v=cUDbjL4hs7s" target="_blank" rel="noopener">작동 영상 ↗</a></div>
+    </article>
+    <article class="case" id="ai-security-2023-swat-ids">
+      <p class="kicker"><i>03</i>2023 AI보안 기술개발 교육과정 네트워크반 · 4인 팀</p>
+      <h2 class="case-title">생성모델(GAN)을 활용한 <span class="nb">침입 탐지 모델</span> 개선 프로세스</h2>
+      <p class="lead">보안관제 초기 모델이 예측하지 못한 이벤트를 생성 모델(WGAN-GP)로 증강해 모델을 재학습하는 프로세스입니다.</p>
+      <div class="nums">
+        <div><b data-count="94.55" data-unit="%">94.55%</b><span>재현율</span></div>
+        <div><b data-count="91.36" data-unit="%">91.36%</b><span>정밀도</span></div>
+        <div><b data-count="94.55" data-unit="%">94.55%</b><span>정확도</span></div>
+        <div><b data-count="92.81" data-unit="%">92.81%</b><span>F1 스코어</span></div>
+      </div>
+      <h3 class="part">Problem</h3>
+      <p>보안관제 모델은 운영 단계에서 신규 이벤트가 발생하면 오탐이 증가합니다. 관제 인력이 분석할 수 있는 건수에는 한계가 있어, 신규 공격을 재학습하는 데 필요한 데이터를 충분히 만들기 어렵습니다.</p>
+      <h3 class="part">Approach</h3>
+      <p>초기 모델(Random Forest)이 예측하지 못한 이벤트를 수집해 전처리하고, WGAN-GP로 증강한 뒤 보정한 데이터로 초기 모델을 재학습했습니다. 데이터셋은 웹 애플리케이션 방화벽 이벤트인 PKDD2007(75,728건)과 CSIC2012(57,676건)를 사용했습니다.</p>
+      <p>전처리에서는 공격이 실제로 일어나는 부분을 정규표현식으로 추출했습니다. 정상(Valid) 데이터는 중복되는 부분을 제거해 생성 데이터의 분포가 편향되지 않게 했습니다.</p>
+      <ol class="flow" style="--steps: 5" aria-label="처리 과정">
+        <li style="--k: 0"><b>초기 모델</b><span>Random Forest</span></li>
+        <li style="--k: 1"><b>신규 이벤트</b><span>예측하지 못한 이벤트 수집</span></li>
+        <li style="--k: 2"><b>전처리</b><span>정규표현식으로 공격 부분 추출</span></li>
+        <li style="--k: 3"><b>WGAN-GP</b><span>데이터 증강과 보정</span></li>
+        <li style="--k: 4"><b>재학습</b><span>증강 데이터로 초기 모델 재학습</span></li>
+      </ol>
+      <h3 class="part">My part</h3>
+      <p>XSS 데이터 전처리와 생성 데이터 검증을 담당했습니다.</p>
+      <h3 class="part">Outcome</h3>
+      <p>증강 없이 예측한 시나리오 1에서는 재현율 70.75%, F1 스코어 69.46%였고, 증강 데이터로 재학습한 시나리오 2에서는 재현율 94.55%, F1 스코어 92.81%였습니다. 이 프로젝트로 2023 AI보안 기술개발 교육과정 우수상을 받았습니다.</p>
+    </article>
+    <article class="case" id="pay1oad-insider-exfil-2026">
+      <p class="kicker"><i>04</i>Pay1oad 2026년 1학기 팀 프로젝트 · 2026-03 – 2026-06 · 2인 팀</p>
+      <h2 class="case-title">내부자 정보유출 행위 포렌식 도구</h2>
+      <p class="lead">Windows 11 환경에서 수집한 디지털 아티팩트로 사용자 행위 타임라인을 재구성하고, 데이터 유출 가능성을 평가하는 포렌식 보조 도구입니다.</p>
+      <div class="nums two">
+        <div><b>타임라인</b><span>사용자 행위 재구성</span></div>
+        <div><b>위험도</b><span>데이터 유출 가능성 평가</span></div>
+      </div>
+      <h3 class="part">Approach</h3>
+      <p>파일 접근, 외부 장치 사용, 웹 활동 등의 아티팩트를 수집하고 분석해 시간 순서 기반 타임라인을 구성합니다.</p>
+      <p>특정 행위 패턴(예: 단시간 내 다수 파일 접근 후 외부 장치 사용)을 정의하고, 행위 조합을 기준으로 유출 가능성(위험도)을 평가해 점수와 함께 근거 정보를 보여 줍니다.</p>
+      <ol class="flow" style="--steps: 5" aria-label="처리 과정">
+        <li style="--k: 0"><b>아티팩트 수집</b><span>파일·외부 저장장치·웹 기록</span></li>
+        <li style="--k: 1"><b>파싱</b><span>아티팩트별 데이터 추출</span></li>
+        <li style="--k: 2"><b>타임라인</b><span>이벤트를 시간 순으로 정렬</span></li>
+        <li style="--k: 3"><b>행위 패턴</b><span>아티팩트 간 이벤트 연결</span></li>
+        <li style="--k: 4"><b>위험도 평가</b><span>점수와 근거 정보</span></li>
+      </ol>
+      <h3 class="part">My part</h3>
+      <p><span class="nb">아티팩트·시나리오 설계와</span> 행위 <span class="nb">패턴·위험도 기준</span> 정의를 담당했습니다.</p>
+    </article>
+    <article class="case" id="pay1oad-ios-forensic-analyzer">
+      <p class="kicker"><i>05</i>Pay1oad 2025년 1학기 팀 프로젝트 · 2025-02 – 2025-05 · 8인 팀</p>
+      <h2 class="case-title">iOS Forensic Analyzer</h2>
+      <p class="lead">iOS 백업을 복호화하고 기본 iOS 아티팩트와 메신저 애플리케이션을 분석하는 포렌식 조사 도구입니다.</p>
+      <div class="nums two">
+        <div><b>복호화</b><span>암호화된 iOS 백업</span></div>
+        <div><b>메신저</b><span>KakaoTalk, Instagram, Line, LinkedIn</span></div>
+      </div>
+      <h3 class="part">Approach</h3>
+      <p>동아리 팀 프로젝트(주제: iOS 환경에서의 포렌식 연구)에서 만든 도구입니다. 계획서의 산출물 목표는 활동 자료 문서화와 복호화 툴 제작이었고, 도구는 기본 iOS 아티팩트(연락처, 통화 기록, iMessage, 메모, 갤러리, 캘린더)와 메신저 애플리케이션(KakaoTalk, Instagram, Line, LinkedIn)을 다룹니다.</p>
+      <ol class="flow" style="--steps: 4" aria-label="처리 과정">
+        <li style="--k: 0"><b>iOS 백업</b><span>암호화된 백업</span></li>
+        <li style="--k: 1"><b>복호화</b><span>백업 복호화</span></li>
+        <li style="--k: 2"><b>아티팩트 분석</b><span>기본 아티팩트·메신저</span></li>
+        <li style="--k: 3"><b>화면 출력</b><span>tkinter</span></li>
+      </ol>
+      <h3 class="part">My part</h3>
+      <p>문자, 캘린더, 연락처, 통화 기록의 분석과 오류 수정을 담당했습니다. 문자(chat.db), 캘린더(Calendar.sqlitedb), 연락처(AddressBook.sqlitedb), 통화 기록의 DB를 분석했고, 연락처 검색 오류를 고쳤습니다.</p>
+    </article>
+    <article class="case" id="whs-1-windows-bughunting">
+      <p class="kicker"><i>06</i>화이트햇 스쿨 1기 · 2023-09 – 2024-01 · 6인 팀</p>
+      <h2 class="case-title">윈도우 소프트웨어 버그헌팅</h2>
+      <p class="lead">퍼징 학습에서 시작해 상용 이미지 뷰어의 파일 파싱 코드를 리버싱하고 오디팅해 취약점을 찾아 제보한 화이트햇 스쿨 1기의 팀 프로젝트입니다.</p>
+      <div class="nums two">
+        <div><b>WinAFL</b><span>7‑Zip 구버전의 CVE 재현</span></div>
+        <div><b>리버싱</b><span>이미지 파싱 코드 탐색(일부)</span></div>
+      </div>
+      <h3 class="part">Approach</h3>
+      <p>Fuzzing 101 실습으로 퍼징을 익혔습니다. AFL++로 Xpdf 구버전의 <span class="nb">CVE-2019-13288을,</span> WinAFL로 <span class="nb">7-Zip</span> 구버전의 <span class="nb">CVE-2016-2334를</span> 재현했습니다.</p>
+      <p>이미지 뷰어 구버전에서는 Process Monitor로 파일을 읽는 ReadFile을 검색하고 콜스택을 따라가며 이미지 파싱 코드를 탐색했습니다. 이어서 다른 상용 이미지 뷰어의 최신 버전을 오디팅해 취약점을 찾았습니다.</p>
+      <ol class="flow" style="--steps: 4" aria-label="처리 과정">
+        <li style="--k: 0"><b>퍼징 학습</b><span>알려진 취약점 재현</span></li>
+        <li style="--k: 1"><b>리버싱</b><span>파싱 코드 탐색</span></li>
+        <li style="--k: 2"><b>오디팅</b><span>상용 이미지 뷰어 최신 버전</span></li>
+        <li style="--k: 3"><b>제보</b><span>취약점 발견과 제보</span></li>
+      </ol>
+      <h3 class="part">My part</h3>
+      <p>퍼징과 리버싱 일부를 맡았습니다. 윈도우10에서 WinAFL로 <span class="nb">7-Zip</span> 구버전의 <span class="nb">CVE-2016-2334를</span> 재현했고(대상 함수 파악은 팀원과 함께), 첫 번째 이미지 뷰어의 구버전에서 파싱 코드를 찾는 일에 일부 참여했습니다. 취약점을 찾아 익스플로잇한 최신 버전 뷰어의 리버싱에는 참여하지 않았습니다.</p>
+      <h3 class="part">Outcome</h3>
+      <p>팀은 상용 프로그램의 <span class="nb">closed-source</span> 오디팅으로 <span class="nb">0-day를</span> 찾아 제보했습니다.</p>
+    </article>
+    <article class="case" id="kisia-hackathon-2023-masking">
+      <p class="kicker"><i>07</i>제1회 KISIA 정보보호 해커톤 · 2023-11-14 · 6인 팀</p>
+      <h2 class="case-title">개인정보 선택적 마스킹 어플리케이션</h2>
+      <p class="lead">사진과 영상에서 얼굴과 글자를 인식하고, 사용자가 선택한 부분만 마스킹하는 도구입니다.</p>
+      <div class="nums two">
+        <div><b>SSD</b><span>얼굴 영역 인식</span></div>
+        <div><b>OCR</b><span>글자 추출(Tesseract)</span></div>
+      </div>
+      <h3 class="part">Problem</h3>
+      <p>기존 마스킹 기술은 부정확하거나 모든 정보를 완전히 가려 버리는 문제가 있어, 특정 정보만 선택적으로 가릴 수 있는 도구가 필요했습니다.</p>
+      <h3 class="part">Approach</h3>
+      <p>얼굴 영역은 SSD로 인식하고, 글자는 OCR 엔진 Tesseract로 추출합니다. 인식한 영역 가운데 마스킹할 부분을 사용자가 선택합니다.</p>
+      <ol class="flow" style="--steps: 4" aria-label="처리 과정">
+        <li style="--k: 0"><b>사진 · 영상</b><span>입력</span></li>
+        <li style="--k: 1"><b>인식</b><span>얼굴은 SSD, 글자는 Tesseract OCR</span></li>
+        <li style="--k: 2"><b>선택</b><span>마스킹할 부분을 사용자가 선택</span></li>
+        <li style="--k: 3"><b>마스킹</b><span>선택한 부분만 마스킹</span></li>
+      </ol>
+      <h3 class="part">My part</h3>
+      <p>블러 처리를 담당했습니다.</p>
+      <h3 class="part">Outcome</h3>
+      <p>제1회 KISIA 정보보호 해커톤에서 발표했습니다. 발표 시점에는 어플리케이션으로 구현하지 못했습니다.</p>
+    </article>
+  </div>
+</main>
+<div id="contact"></div>
+</div>
 
-      // ---------- Archive Filter & Search ----------
-      const filterDefs = [
-        { id: 'all', label: 'ALL (6)' },
-        { id: 'cloud', label: 'Cloud' },
-        { id: 'binary', label: 'Binary' },
-        { id: 'ai', label: 'AI & Sec' },
-        { id: 'windows', label: 'Windows' },
-        { id: 'mobile', label: 'Mobile' },
-        { id: 'evidence', label: 'Evidence' }
-      ];
-      let activeFilter = 'all';
-      let archiveQuery = '';
-      const archiveFiltersEl = document.getElementById('archiveFilters');
-      const archiveGridEl = document.getElementById('archiveGrid');
-      const archiveSearchEl = document.getElementById('archiveSearch');
+<footer class="contact plane">
+  <div class="contact-in wrap">
+    <h2>Contact</h2>
+    <div class="mailrow">
+      <a class="mail" href="mailto:forensicliqueur@gmail.com" data-cursor="메일 쓰기" aria-label="메일 보내기: forensicliqueur@gmail.com"><span aria-hidden="true">forensicliqueur@gmail.com</span></a>
+      <button class="copy" type="button" data-copy="forensicliqueur@gmail.com">주소 복사</button>
+    </div>
+    <div class="links"><a class="u" href="https://github.com/Liiiqueur" target="_blank" rel="noopener">GitHub</a><a class="u" href="https://forliq.tistory.com" target="_blank" rel="noopener">Blog</a></div>
+    <div class="foot"><span>© 2026 윤건우</span><span>Yun Geonwoo</span></div>
+  </div>
+</footer>
 
-      function renderArchiveFilters() {
-        archiveFiltersEl.innerHTML = filterDefs.map(f => `
-          <button type="button" role="tab" aria-selected="${f.id === activeFilter}" class="filter-tab ${f.id === activeFilter ? 'active' : ''}" data-filter="${f.id}">${f.label}</button>
-        `).join('');
-      }
-      function renderArchive() {
-        const q = archiveQuery.trim().toLowerCase();
-        const filtered = ARCHIVE_ITEMS.filter(item => {
-          const matchCat = activeFilter === 'all' || item.cat === activeFilter;
-          const matchQ = !q || [item.title, item.desc, item.catLabel, item.source].join(' ').toLowerCase().includes(q);
-          return matchCat && matchQ;
-        });
-        if (!filtered.length) {
-          archiveGridEl.innerHTML = `<div class="archive-card" style="grid-column:1/-1;text-align:center;color:var(--fg-subtle);">조건과 일치하는 검증 자료가 없습니다.</div>`;
-          return;
-        }
-        archiveGridEl.innerHTML = filtered.map(item => `
-          <article class="archive-card">
-            <div class="archive-card-head">
-              <span class="archive-cat">${item.catLabel}</span>
-              <span class="badge ${item.status === 'verified' ? 'badge--verified' : 'badge--verify'}">${item.status === 'verified' ? 'Verified' : 'Index Only'}</span>
-            </div>
-            <h4>${item.title}</h4>
-            <p>${item.desc}</p>
-            <div class="archive-foot">
-              <span>${item.source}</span>
-              <a href="${item.link}" target="_blank" rel="noopener noreferrer" style="color:var(--fg);">Open ↗</a>
-            </div>
-          </article>
-        `).join('');
-      }
-      archiveFiltersEl.addEventListener('click', e => {
-        const btn = e.target.closest('[data-filter]');
-        if (!btn) return;
-        activeFilter = btn.dataset.filter;
-        renderArchiveFilters();
-        renderArchive();
-      });
-      archiveSearchEl.addEventListener('input', e => {
-        archiveQuery = e.target.value;
-        renderArchive();
-      });
-      renderArchiveFilters();
-      renderArchive();
+<div class="sheet" role="dialog" aria-modal="true" aria-label="프로젝트 상세" aria-hidden="true">
+  <div class="sheet-bar">
+    <button class="sheet-close" type="button">← 목록으로</button>
+    <div class="where"><button class="sheet-prev" type="button">이전</button><span class="idx">01 / 07</span><button class="sheet-next" type="button">다음</button></div>
+  </div>
+  <div class="sheet-body case"></div>
+</div>
 
-      // ---------- Render Timeline ----------
-      document.getElementById('timelineList').innerHTML = TIMELINE.map(t => `
-        <article class="timeline-item ${t.verified ? '' : 'timeline-item--verify'}">
-          <div class="timeline-head">
-            <span class="timeline-year">${t.year}</span>
-            <span class="badge ${t.verified ? 'badge--verified' : 'badge--verify'}">${t.badge}</span>
-          </div>
-          <h3 class="timeline-title">${t.title}</h3>
-          <p class="timeline-desc">${t.desc}</p>
-        </article>
-      `).join('');
+<script>
+// 기믹은 전부 여기 있다. 스크립트가 꺼져 있어도 내용은 다 보인다.
+(function () {
+  'use strict';
+  var root = document.documentElement, q = location.search;
+  var still = root.classList.contains('still');
+  var reduce = still || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  var $ = function (s, c) { return (c || document).querySelector(s); };
+  var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
+  var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
+  var param = function (k) { var m = new RegExp('[?&]' + k + '=([^&]*)').exec(q); return m ? decodeURIComponent(m[1]) : null; };
 
-      // ---------- Render Awards Table ----------
-      document.getElementById('awardsBody').innerHTML = AWARDS.map(a => `
-        <tr>
-          <td class="mono">${a.year}</td>
-          <td class="primary-cell">${a.name}</td>
-          <td>${a.award}</td>
-          <td>${a.org}</td>
-          <td><span class="badge ${a.verified ? 'badge--verified' : 'badge--verify'}">${a.verified ? 'Verified' : '확인 필요'}</span><div class="mono" style="font-size:10px;color:var(--fg-subtle);margin-top:4px;">${a.source}</div></td>
-        </tr>
-      `).join('');
-
-      // ---------- Render Initial Repo Grid ----------
-      const repoGrid = document.getElementById('repoGrid');
-      function renderDefaultRepos() {
-        repoGrid.innerHTML = DEFAULT_REPO_CARDS.map(r => `
-          <div class="repo-card">
-            <div class="repo-card-top">
-              <span class="repo-name">${r.name}</span>
-              <span class="badge badge--neutral">${r.lang}</span>
-            </div>
-            <p class="repo-desc">${r.desc}</p>
-            <div class="repo-meta"><span>${r.meta}</span></div>
-          </div>
-        `).join('');
-      }
-      renderDefaultRepos();
-
-      // ---------- Live GitHub REST API Sync (Client-side, No Token) ----------
-      const ghSyncBtn = document.getElementById('ghSyncBtn');
-      const ghStatus = document.getElementById('ghStatus');
-      const LANG_COLORS = ['#668a73', '#315d49', '#a8b0aa', '#d9b672', '#737c75', '#527366'];
-
-      ghSyncBtn.addEventListener('click', async () => {
-        ghSyncBtn.disabled = true;
-        ghSyncBtn.textContent = 'Querying API...';
-        ghStatus.textContent = 'STATUS: https://api.github.com/users/Liiiqueur 조회 중...';
-        try {
-          const [userRes, reposRes] = await Promise.all([
-            fetch('https://api.github.com/users/Liiiqueur', { headers: { Accept: 'application/vnd.github+json' } }),
-            fetch('https://api.github.com/users/Liiiqueur/repos?per_page=100&sort=updated', { headers: { Accept: 'application/vnd.github+json' } })
-          ]);
-          if (!userRes.ok || !reposRes.ok) throw new Error(`HTTP ${userRes.status}/${reposRes.status}`);
-          const user = await userRes.json();
-          const repos = await reposRes.json();
-          if (!Array.isArray(repos)) throw new Error('Invalid repository payload');
-
-          const totalStars = repos.reduce((acc, r) => acc + (Number(r.stargazers_count) || 0), 0);
-          document.getElementById('kpiRepos').textContent = String(user.public_repos ?? repos.length);
-          document.getElementById('kpiReposNote').textContent = 'Live GitHub API';
-          document.getElementById('heroRepoCount').textContent = `${user.public_repos ?? repos.length} (Live API)`;
-          document.getElementById('kpiStars').textContent = String(totalStars);
-          document.getElementById('kpiStarsNote').textContent = 'Sum of public repos';
-          document.getElementById('kpiFollow').textContent = `${user.followers ?? 0} / ${user.following ?? 0}`;
-          document.getElementById('kpiFollowNote').textContent = 'Live GitHub API';
-          ghStatus.textContent = `SOURCE: GitHub REST API Live Sync 완료 (${new Date().toLocaleTimeString('ko-KR')})`;
-
-          repoGrid.innerHTML = repos.slice(0, 8).map(r => {
-            const safeDesc = (r.description || '설명 미등록').replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
-            const updated = r.updated_at ? r.updated_at.slice(0, 10) : '—';
-            return `
-              <a class="repo-card" href="${r.html_url}" target="_blank" rel="noopener noreferrer">
-                <div class="repo-card-top">
-                  <span class="repo-name">${r.name}</span>
-                  <span class="badge badge--neutral">${r.language || 'Text'}</span>
-                </div>
-                <p class="repo-desc">${safeDesc}</p>
-                <div class="repo-meta">
-                  <span>★ ${r.stargazers_count || 0}</span>
-                  <span>Forks ${r.forks_count || 0}</span>
-                  <span>Updated ${updated}</span>
-                </div>
-              </a>
-            `;
-          }).join('');
-
-          const langMap = {};
-          repos.forEach(r => { if (r.language) langMap[r.language] = (langMap[r.language] || 0) + 1; });
-          const entries = Object.entries(langMap).sort((a, b) => b[1] - a[1]);
-          if (entries.length) {
-            const total = entries.reduce((s, [, v]) => s + v, 0);
-            document.getElementById('langBars').hidden = false;
-            document.getElementById('langBarTrack').innerHTML = entries.map(([lang, count], i) => {
-              const pct = ((count / total) * 100).toFixed(1);
-              return `<div title="${lang}: ${count} (${pct}%)" style="width:${pct}%;background:${LANG_COLORS[i % LANG_COLORS.length]};"></div>`;
-            }).join('');
-            document.getElementById('langLegend').innerHTML = entries.map(([lang, count], i) => `
-              <span><span class="lang-dot" style="background:${LANG_COLORS[i % LANG_COLORS.length]};"></span>${lang} (${count})</span>
-            `).join('');
-          }
-          showToast('GitHub 공개 저장소 정보를 최신 상태로 갱신했습니다.');
-        } catch (err) {
-          ghStatus.textContent = `FALLBACK: GitHub API 요청 불가 (${err.message}) · 검증 스냅샷 유지`;
-          showToast('API 요청에 실패해 검증된 스냅샷 데이터를 유지합니다.');
-        } finally {
-          ghSyncBtn.disabled = false;
-          ghSyncBtn.textContent = 'Sync Public GitHub API';
-        }
-      });
-
-      // ---------- Interactive Forensic Console ----------
-      const COMMANDS = ['help', 'whoami', 'about', 'research', 'projects', 'awards', 'skills', 'timeline', 'verify', 'contact', 'open', 'clear'];
-      const terminalOutput = document.getElementById('terminalOutput');
-      const terminalForm = document.getElementById('terminalForm');
-      const terminalInput = document.getElementById('terminalInput');
-      const terminalChips = document.getElementById('terminalChips');
-      const cmdHistory = [];
-      let historyIdx = -1;
-
-      terminalChips.innerHTML = ['help', 'whoami', 'research', 'projects', 'awards', 'verify', 'timeline', 'contact', 'clear']
-        .map(c => `<button type="button" class="cmd-chip" data-cmd="${c}">$ ${c}</button>`).join('');
-      terminalChips.addEventListener('click', e => {
-        const b = e.target.closest('[data-cmd]');
-        if (!b) return;
-        runCommand(b.dataset.cmd);
-        terminalInput.focus();
-      });
-
-      function appendLine(html) {
-        const div = document.createElement('div');
-        div.className = 't-line';
-        div.innerHTML = html;
-        terminalOutput.appendChild(div);
-        terminalOutput.scrollTop = terminalOutput.scrollHeight;
-      }
-
-      function printWelcome() {
-        appendLine(`<span class="t-head">LIQUEUR // FORENSIC INTELLIGENCE LAB [Evidence Query Simulator]</span>\n<span class="t-muted">Type <span class="t-ok">help</span> to inspect available commands. Read-only client-side sandbox.</span>`);
-      }
-
-      function runCommand(raw) {
-        const input = raw.trim();
-        if (!input) return;
-        cmdHistory.push(input);
-        historyIdx = cmdHistory.length;
-
-        const parts = input.split(/\s+/);
-        const cmd = parts[0].toLowerCase();
-        const arg = parts[1];
-
-        if (cmd === 'clear') {
-          terminalOutput.innerHTML = '';
-          printWelcome();
-          return;
-        }
-
-        appendLine(`<span class="t-prompt">liqueur@lab:~$</span> <span class="t-cmd">${input.replace(/[<>&]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c]))}</span>`);
-
-        switch (cmd) {
-          case 'help':
-            appendLine(`<span class="t-head">Available Commands</span>
-  <span class="t-ok">whoami</span>      연구자 정체성 및 기본 프로필
-  <span class="t-ok">about</span>       LIQUEUR 연구 철학 및 소속 정보
-  <span class="t-ok">research</span>    6개 연구 분야와 근거 상태
-  <span class="t-ok">projects</span>    검증된 프로젝트 3건 조회
-  <span class="t-ok">open &lt;1-3&gt;</span>  지정 프로젝트 상세 브리프 열기
-  <span class="t-ok">awards</span>      수상 내역 및 증빙 상태 확인
-  <span class="t-ok">skills</span>      확인된 기술 키워드 목록
-  <span class="t-ok">timeline</span>    2023–2026 연도별 이력 요약
-  <span class="t-ok">verify</span>      [검증됨] vs [확인 필요] 감사 리포트
-  <span class="t-ok">contact</span>     GitHub, 블로그, LinkedIn 링크
-  <span class="t-ok">clear</span>       콘솔 화면 초기화`);
-            break;
-          case 'whoami':
-            appendLine(`<span class="t-head">LIQUEUR (윤건우 / Yun Geonwoo)</span>
-Role         : Digital Forensic Researcher
-Affiliation  : 가천대학교 스마트보안전공
-GitHub       : https://github.com/Liiiqueur
-Blog         : https://forliq.tistory.com/ (21 posts)
-Headline     : "Reconstructing the truth from digital traces."`);
-            break;
-          case 'about':
-            appendLine(`<span class="t-muted">LIQUEUR는 디지털 포렌식을 단순 도구 사용이 아닌 증거 무결성과 재현성 중심의 연구로 정의합니다.
-확인된 사실만 기록하고, 검증되지 않은 수치는 [확인 필요]로 분리하는 투명한 아카이브 원칙을 따릅니다.</span>`);
-            break;
-          case 'research':
-            appendLine(DOMAINS.map(d => `[${d.code}] ${d.title.padEnd(20, ' ')} — <span class="t-ok">${d.status}</span>`).join('\n'));
-            break;
-          case 'projects':
-            appendLine(PROJECTS.map(p => `[0${p.id}] (${p.year}) ${p.title}\n     → ${p.summary}`).join('\n\n') + `\n\n<span class="t-muted">상세 창 열기: <span class="t-ok">open 1</span> | <span class="t-ok">open 2</span> | <span class="t-ok">open 3</span></span>`);
-            break;
-          case 'open': {
-            const idx = Number(arg);
-            if ([1, 2, 3].includes(idx)) {
-              appendLine(`<span class="t-ok">Opening project brief [0${idx}]...</span>`);
-              openProjectModal(idx);
-            } else {
-              appendLine(`<span class="t-err">Usage: open 1 | open 2 | open 3</span>`);
-            }
-            break;
-          }
-          case 'awards':
-            appendLine(AWARDS.map(a => `[${a.year}] ${a.name} — ${a.award} (${a.verified ? '<span class="t-ok">Verified</span>' : '<span class="t-warn">확인 필요</span>'})`).join('\n'));
-            break;
-          case 'skills':
-            appendLine(`<span class="t-head">Verified Technical Scope (from README)</span>
-- Cloud & Container : Amazon EKS, JTI Tracking, Hash Chain
-- Binary & Secure   : C, LLVM IR, LSTM, Web/PDF Reporting
-- AI & Detection    : WGAN-GP, IDS Retraining Pipeline
-- Forensic Domains  : Disk, Database, Windows Artifacts, Mobile`);
-            break;
-          case 'timeline':
-            appendLine(TIMELINE.map(t => `${t.year}  ${t.verified ? '<span class="t-ok">[✓]</span>' : '<span class="t-warn">[?]</span>'} ${t.title}`).join('\n'));
-            break;
-          case 'verify':
-            appendLine(`<span class="t-ok">[VERIFIED]</span>
-  • GitHub Profile (@Liiiqueur) : 8 repos, 1 star, 1 follower (Screenshot)
-  • Blog Archive (forliq)       : 21 posts (Disk, DB, Windows, Mobile)
-  • Featured Projects           : EKS(2026), LLVM IR+LSTM(2024), WGAN-GP(2023)
-  • Award (Boannews 2026-11-10) : 국제 디지털포렌식 챌린지 2026 대상 (국가정보원장상)
-
-<span class="t-warn">[PENDING VERIFICATION]</span>
-  • 4 Awards : KDFS 장려상, Pay1oad CTF 3위, 한이음 ICT멘토링, AI보안교육 우수상
-  • 4 Unlisted Project Names from prompt : Insider Exfiltration, EXIF Validator, HxD-Editzer, iOS Analyzer
-  • Individual contribution ratio & quantitative benchmark numbers`);
-            break;
-          case 'contact':
-            appendLine(`GitHub    : https://github.com/Liiiqueur
-Blog      : https://forliq.tistory.com/
-LinkedIn  : https://www.linkedin.com/in/liqueur/
-Portfolio : https://liiiqueur.github.io/`);
-            break;
-          default:
-            appendLine(`<span class="t-err">command not found: ${cmd}</span>\n<span class="t-muted">사용 가능한 명령어 목록은 <span class="t-ok">help</span>를 입력하세요.</span>`);
-        }
-      }
-
-      terminalForm.addEventListener('submit', e => {
-        e.preventDefault();
-        runCommand(terminalInput.value);
-        terminalInput.value = '';
-      });
-
-      terminalInput.addEventListener('keydown', e => {
-        if (e.key === 'ArrowUp') {
-          if (cmdHistory.length && historyIdx > 0) {
-            historyIdx -= 1;
-            terminalInput.value = cmdHistory[historyIdx];
-          }
-          e.preventDefault();
-        } else if (e.key === 'ArrowDown') {
-          if (historyIdx < cmdHistory.length - 1) {
-            historyIdx += 1;
-            terminalInput.value = cmdHistory[historyIdx];
-          } else {
-            historyIdx = cmdHistory.length;
-            terminalInput.value = '';
-          }
-          e.preventDefault();
-        } else if (e.key === 'Tab') {
-          const val = terminalInput.value.trim().toLowerCase();
-          if (val) {
-            const match = COMMANDS.find(c => c.startsWith(val));
-            if (match) terminalInput.value = match;
-          }
-          e.preventDefault();
-        }
-      });
-
-      printWelcome();
-
-      // ---------- Copy Clipboard ----------
-      function copyText(text) {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(() => showToast('클립보드에 복사되었습니다.')).catch(() => fallbackCopy(text));
-        } else {
-          fallbackCopy(text);
-        }
-      }
-      function fallbackCopy(text) {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        try { document.execCommand('copy'); showToast('클립보드에 복사되었습니다.'); } catch (_) { showToast('복사에 실패했습니다.'); }
-        document.body.removeChild(ta);
-      }
-      document.getElementById('copyProfileUrl').addEventListener('click', () => copyText('https://github.com/Liiiqueur'));
-
-      // ---------- Abstract Trace Graph Canvas ----------
-      const canvas = document.getElementById('traceCanvas');
-      const ctx = canvas.getContext('2d');
-      const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      let animId = null;
-      let pointer = { x: -999, y: -999 };
-      const labels = ['EKS', 'JTI', 'HASH', 'NTFS', 'MFT', 'SQLITE', 'LLVM', 'LSTM', 'GAN', 'LOG'];
-      let nodes = [];
-
-      function resizeCanvas() {
-        const rect = canvas.parentElement.getBoundingClientRect();
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
-        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        if (!nodes.length) {
-          nodes = labels.map((label, i) => {
-            const angle = (i / labels.length) * Math.PI * 2;
-            const rx = rect.width * 0.34;
-            const ry = rect.height * 0.33;
-            return {
-              label,
-              x: rect.width / 2 + Math.cos(angle) * rx,
-              y: rect.height / 2 + Math.sin(angle) * ry,
-              vx: (Math.cos(angle * 1.7) * 0.2),
-              vy: (Math.sin(angle * 1.3) * 0.2)
-            };
+  // 글을 낱말과 글자로 쪼갠다. 낱말은 줄 끝에서 갈라지지 않게 묶는다.
+  // 강조가 낱말 중간에서 끝나는 경우("확인한 것" 뒤의 "만")는 낱말이 두 묶음이 되므로, 만들 때 그 낱말을 .nb 로 감싸 둔다(tools/build.py 의 emphasis_words)
+  function split(el, from) {
+    var i = from || 0;
+    (function walk(node) {
+      Array.prototype.slice.call(node.childNodes).forEach(function (n) {
+        if (n.nodeType === 1) { walk(n); return; }
+        if (n.nodeType !== 3) { return; }
+        var frag = document.createDocumentFragment();
+        n.nodeValue.split(/(\s+)/).forEach(function (part) {
+          if (!part) { return; }
+          if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(' ')); return; }
+          var w = document.createElement('span');
+          w.className = 'w';
+          Array.from(part).forEach(function (ch) {
+            var c = document.createElement('span');
+            c.className = 'c';
+            c.style.setProperty('--i', i++);
+            c.textContent = ch;
+            w.appendChild(c);
           });
-        }
+          frag.appendChild(w);
+        });
+        node.replaceChild(frag, n);
+      });
+    })(el);
+    return i;
+  }
+  // 숫자를 0에서 올린다
+  function countUp(el, delay) {
+    var to = parseFloat(el.dataset.count), unit = el.dataset.unit || '';
+    var dec = (el.dataset.count.split('.')[1] || '').length, dur = 1500, t0 = 0;
+    el.textContent = (0).toFixed(dec) + unit;
+    var step = function (t) {
+      if (!t0) { t0 = t + (delay || 0); }
+      var p = clamp((t - t0) / dur, 0, 1), eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = (to * eased).toFixed(dec) + unit;
+      if (p < 1) { requestAnimationFrame(step); }
+    };
+    requestAnimationFrame(step);
+  }
+  function odometer(el) {
+    var digits = el.textContent.trim();
+    el.setAttribute('aria-label', digits);
+    el.innerHTML = '<span class="od" aria-hidden="true">' + Array.from(digits).map(function (d, k) {
+      return '<span class="col" style="--d:' + d + ';--k:' + k + '"><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></span>';
+    }).join('') + '</span>';
+  }
+
+  var hero = $('.hero'), heroIn = $('.hero-in'), h1 = $('.say h1'), stack = $('.stack'), footer = $('.contact');
+
+  // 2. 돋보기에 쓸 반대 색 한 벌. 글자를 쪼개기 전에 떠 둔다
+  var alt = null;
+  if (hero && heroIn && h1) {
+    alt = document.createElement('div');
+    alt.className = 'alt flip';
+    alt.setAttribute('aria-hidden', 'true');
+    alt.setAttribute('inert', '');
+    var copy = heroIn.cloneNode(true);
+    $$('[id]', copy).forEach(function (n) { n.removeAttribute('id'); });
+    $$('a, button', copy).forEach(function (n) { n.setAttribute('tabindex', '-1'); });
+    $$('[data-mag], [data-cursor]', copy).forEach(function (n) { n.removeAttribute('data-mag'); n.removeAttribute('data-cursor'); });
+    // 영문 문장과 작은 글자는 화면에 적혀 있는 것을 가져온다(template.say-en, data-alt). 없으면 같은 문장이 반대 색으로 보인다
+    var h1b = $('h1', copy), en = $('template.say-en'), eb = $('.eyebrow', copy);
+    h1b.removeAttribute('aria-label');
+    if (en) { h1b.innerHTML = en.innerHTML; h1b.setAttribute('lang', 'en'); }
+    if (eb && eb.dataset.alt) { eb.textContent = eb.dataset.alt; }
+    $$('template', copy).forEach(function (n) { n.remove(); });
+    alt.appendChild(copy);
+    hero.appendChild(alt);
+  }
+
+  // 1. 첫 문장을 글자 하나씩
+  if (h1) {
+    var n = 0;
+    $$('.ln > span', h1).forEach(function (line) { n = split(line, n); });
+    void h1.offsetWidth;
+    h1.classList.add('go');
+  }
+
+  // 5. 문단을 낱말로. 강조(em)로 적힌 낱말에는 밑줄
+  var claim = $('.claim p'), words = [];
+  if (claim) {
+    var bits = document.createDocumentFragment();
+    (function walk(node, key) {
+      Array.prototype.slice.call(node.childNodes).forEach(function (n) {
+        if (n.nodeType === 1) { walk(n, key || n.tagName === 'EM'); return; }
+        if (n.nodeType !== 3) { return; }
+        n.nodeValue.split(/\s+/).forEach(function (w) {
+          if (!w) { return; }
+          var s = document.createElement('span');
+          s.className = key ? 'wd key' : 'wd';
+          s.textContent = w;
+          if (words.length) { bits.appendChild(document.createTextNode(' ')); }
+          bits.appendChild(s);
+          words.push(s);
+        });
+      });
+    })(claim, false);
+    claim.textContent = '';
+    claim.appendChild(bits);
+  }
+
+  // 7. 연도를 숫자판으로, 12. 프로젝트 순번도 숫자판으로
+  $$('[data-roll]').forEach(odometer);
+  var spy = $('.spy'), spyCols = [];
+  if (spy) { odometer(spy); spyCols = $$('.col', spy); }
+  function setSpy(n) {
+    var s = ('0' + n).slice(-spyCols.length);
+    spyCols.forEach(function (col, k) { col.style.setProperty('--d', s.charAt(k) || '0'); });
+  }
+
+  // 9. 메일 주소를 글자로, 주소 복사, 복사하면 점이 튄다
+  var mailText = $('.mail span');
+  if (mailText) { split(mailText, 0); }
+  function burst(x, y) {
+    if (reduce || !document.body.animate) { return; }
+    for (var i = 0; i < 14; i++) {
+      (function (k) {
+        var s = document.createElement('i');
+        s.className = 'spark';
+        document.body.appendChild(s);
+        var a = (k / 14) * Math.PI * 2 + Math.random() * 0.5, d = 46 + Math.random() * 64;
+        s.animate([
+          { transform: 'translate(' + x + 'px,' + y + 'px) scale(1)', opacity: 1 },
+          { transform: 'translate(' + (x + Math.cos(a) * d) + 'px,' + (y + Math.sin(a) * d - 14) + 'px) scale(0.2)', opacity: 0 }
+        ], { duration: 700 + Math.random() * 400, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)', fill: 'forwards' }).onfinish = function () { s.remove(); };
+      })(i);
+    }
+  }
+  $$('.copy').forEach(function (btn) {
+    var label = btn.textContent, timer = 0;
+    btn.addEventListener('click', function () {
+      var text = btn.dataset.copy;
+      var done = function (ok) {
+        btn.textContent = ok ? '복사했습니다' : '복사하지 못했습니다';
+        btn.classList.toggle('done', ok);
+        if (ok) { var r = btn.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2); }
+        clearTimeout(timer);
+        timer = setTimeout(function () { btn.textContent = label; btn.classList.remove('done'); }, 1800);
+      };
+      var legacy = function () {
+        var t = document.createElement('textarea');
+        t.value = text; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;left:-999px;top:0';
+        document.body.appendChild(t); t.select();
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+        document.body.removeChild(t);
+        done(ok);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(function () { done(true); }, legacy); }
+      else { legacy(); }
+    });
+  });
+
+  // 16. 줄: 가는 선을 휘는 줄로 바꾼다. 선 자리에 그림(svg)을 얹고 원래 선은 감춘다
+  var strings = [], BAND = 26;
+  function drawString(s) {
+    var w = s.w, y = s.y, d;
+    if (Math.abs(y) < 0.05) { d = 'M0,0.5H' + w.toFixed(1); }
+    else {
+      // 끝에서 마우스 자리까지 거의 곧게 가다가 꼭대기만 둥글게 눕는다
+      var x = clamp(s.px, 0.04, 0.96) * w, e1 = Math.min(70, x * 0.5), e2 = Math.min(70, (w - x) * 0.5);
+      var Y = (0.5 + y).toFixed(2), H = (0.5 + y * 0.6).toFixed(2);
+      d = 'M0,0.5C' + ((x - e1) * 0.6).toFixed(1) + ',' + H + ' ' + (x - e1).toFixed(1) + ',' + Y + ' ' + x.toFixed(1) + ',' + Y
+        + 'C' + (x + e2).toFixed(1) + ',' + Y + ' ' + (x + e2 + (w - x - e2) * 0.4).toFixed(1) + ',' + H + ' ' + w.toFixed(1) + ',0.5';
+    }
+    s.a.setAttribute('d', d); s.b.setAttribute('d', d);
+  }
+  function addString(host, end) {
+    var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', end ? 'str end' : 'str');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.innerHTML = '<path class="s0"/><path class="s1" pathLength="1"/>';
+    host.appendChild(svg);
+    // where: 1 은 첫 화면 안, 2 는 연락처 안(둘 다 본문에 가려질 때가 있다)
+    // 너비는 offsetWidth 로 잰다. getBoundingClientRect 는 첫 화면과 연락처가 스크롤에 따라 작아져 있을 때 줄어든 값을 준다
+    var s = { host: host, end: !!end, a: svg.firstChild, b: svg.lastChild, w: host.offsetWidth, y: 0, v: 0, px: 0.5, hold: false, where: host.closest('.hero') ? 1 : host.closest('.contact') ? 2 : 0 };
+    drawString(s);
+    host.classList.add(end ? 'has-str-end' : 'has-str');
+    strings.push(s);
+  }
+  $$('.base, .work li, .awards li, .foot').forEach(function (el) { addString(el, false); });
+  var lastRow = $('.work li:last-child');
+  if (lastRow) { addString(lastRow, true); }
+  if ('ResizeObserver' in window) {
+    var strRO = new ResizeObserver(function () {
+      strings.forEach(function (s) { var w = s.host.offsetWidth; if (Math.abs(w - s.w) > 0.5) { s.w = w; drawString(s); } });
+    });
+    strings.forEach(function (s) { strRO.observe(s.host); });
+  }
+  // 줄을 튕긴다. px 는 가로 자리(0~1), v 는 처음 속도
+  function pluck(s, px, v) { s.px = px; s.v += v; }
+  function twang(el) {
+    strings.forEach(function (s) {
+      if (s.host === el || el.contains(s.host)) { pluck(s, 0.25 + Math.random() * 0.5, (Math.random() < 0.5 ? -1 : 1) * 230); }
+    });
+  }
+
+  // 13. 교육·자격 항목: 터치 기기에서는 눌러서 뒤집는다
+  $$('.lists li').forEach(function (li) {
+    li.addEventListener('click', function () { if (!fine) { li.classList.toggle('flipped'); } });
+    li.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); li.classList.toggle('flipped'); } });
+  });
+
+  // 10. 낮과 밤. 누른 자리에서 원이 퍼지며 바뀐다
+  function syncTheme() {
+    var ink = root.dataset.theme === 'ink';
+    $$('.mode').forEach(function (b) { b.setAttribute('aria-pressed', String(ink)); b.setAttribute('aria-label', ink ? '낮 화면으로 바꾸기' : '밤 화면으로 바꾸기'); });
+    // 휴대전화 브라우저의 주소 막대도 같은 색으로
+    var tc = $('meta[name="theme-color"]');
+    if (tc) { tc.setAttribute('content', getComputedStyle(root).getPropertyValue('--bg').trim() || '#f4f1e8'); }
+  }
+  syncTheme();
+  function setTheme(next, x, y) {
+    var apply = function () {
+      if (next === 'ink') { root.dataset.theme = 'ink'; } else { delete root.dataset.theme; }
+      try { localStorage.setItem('theme', next === 'ink' ? 'ink' : 'paper'); } catch (err) {}
+      syncTheme();
+    };
+    if (reduce || !document.startViewTransition) { apply(); return; }
+    var far = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+    var vt = document.startViewTransition(apply);
+    vt.ready.then(function () {
+      root.animate({ clipPath: ['circle(0px at ' + x + 'px ' + y + 'px)', 'circle(' + far + 'px at ' + x + 'px ' + y + 'px)'] },
+        { duration: 950, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)', pseudoElement: '::view-transition-new(root)' });
+    }).catch(function () {});
+  }
+  function flipTheme(from) {
+    // 단추를 눌렀으면 그 단추에서, 글쇠(D)로 바꿨으면 지금 보이는 단추에서 원이 퍼진다
+    var b = from || $$('.mode').filter(function (el) { return !el.closest('.alt') && getComputedStyle(el).visibility !== 'hidden'; })[0];
+    var r = b ? b.getBoundingClientRect() : { left: window.innerWidth / 2, top: 0, width: 0, height: 0 };
+    setTheme(root.dataset.theme === 'ink' ? 'paper' : 'ink', r.left + r.width / 2, r.top + r.height / 2);
+  }
+  $$('.mode').forEach(function (b) { b.addEventListener('click', function () { flipTheme(b); }); });
+
+  // 15. 프로젝트 상세. 누른 줄의 자리에서 화면 전체로 펼쳐진다
+  var sheet = $('.sheet'), sheetBody = $('.sheet-body'), cases = $$('.cases .case'), rows = $$('.work li');
+  var current = -1, pushed = false, lastFocus = null, lockTimer = 0;
+  // 주소의 # 뒤에는 프로젝트의 이름표(id)가 붙는다. 차례가 바뀌어도 같은 주소가 같은 프로젝트를 연다
+  function fromHash() {
+    var id = '';
+    try { id = decodeURIComponent(location.hash.slice(1)); } catch (err) { id = ''; }
+    if (!id) { return -1; }
+    for (var k = 0; k < cases.length; k++) { if (cases[k].id === id) { return k; } }
+    return -1;
+  }
+  function fromRow(i) {
+    var r = rows[i] ? rows[i].getBoundingClientRect() : null, vw = window.innerWidth, vh = window.innerHeight;
+    var on = r && r.bottom > 0 && r.top < vh;
+    sheet.style.setProperty('--it', (on ? clamp(r.top, 0, vh) : vh * 0.5) + 'px');
+    sheet.style.setProperty('--ib', (on ? clamp(vh - r.bottom, 0, vh) : vh * 0.5) + 'px');
+    sheet.style.setProperty('--il', (on ? clamp(r.left, 0, vw) : 0) + 'px');
+    sheet.style.setProperty('--ir', (on ? clamp(vw - r.right, 0, vw) : 0) + 'px');
+  }
+  function fill(i) {
+    sheetBody.innerHTML = cases[i].innerHTML;
+    Array.prototype.slice.call(sheetBody.children).forEach(function (el, k) { el.style.setProperty('--n', k); });
+    $('.idx', sheet).textContent = ('0' + (i + 1)).slice(-2) + ' / ' + ('0' + cases.length).slice(-2);
+    if (!reduce) { $$('[data-count]', sheetBody).forEach(function (el, k) { countUp(el, 650 + k * 90); }); }
+  }
+  function openCase(i, push) {
+    if (!cases[i]) { return; }
+    var was = current;
+    current = i;
+    fill(i);
+    sheet.scrollTop = 0;
+    if (was < 0) {
+      lastFocus = document.activeElement;
+      fromRow(i);
+      void sheet.offsetWidth;
+      sheet.classList.add('open');
+      sheet.setAttribute('aria-hidden', 'false');
+      // 뒤의 화면은 다 덮인 뒤에 잠근다. 먼저 잠그면 스크롤 막대가 사라지면서 화면이 옆으로 밀리는 것이 보인다
+      clearTimeout(lockTimer);
+      lockTimer = setTimeout(function () { if (current >= 0) { root.classList.add('locked'); } }, reduce ? 0 : 900);
+      if (stack) { stack.setAttribute('inert', ''); }
+      if (footer) { footer.setAttribute('inert', ''); }
+      $('.sheet-close', sheet).focus({ preventScroll: true });
+    }
+    if (push) { history.pushState({ project: i }, '', '#' + cases[i].id); pushed = true; }
+    else { history.replaceState({ project: i }, '', '#' + cases[i].id); }
+  }
+  function closeCase(fromHistory) {
+    if (current < 0) { return; }
+    clearTimeout(lockTimer);
+    root.classList.remove('locked');
+    fromRow(current);
+    void sheet.offsetWidth;
+    sheet.classList.remove('open');
+    sheet.setAttribute('aria-hidden', 'true');
+    if (stack) { stack.removeAttribute('inert'); }
+    if (footer) { footer.removeAttribute('inert'); }
+    current = -1;
+    if (lastFocus && lastFocus.focus) { lastFocus.focus({ preventScroll: true }); }
+    if (!fromHistory) {
+      if (pushed) { pushed = false; history.back(); }
+      else { history.replaceState(null, '', location.pathname + location.search); }
+    } else { pushed = false; }
+  }
+  function swapCase(i) {
+    if (i === current) { return; }
+    if (reduce) { openCase(i, false); return; }
+    sheetBody.classList.add('swap');
+    setTimeout(function () { openCase(i, false); sheetBody.classList.remove('swap'); }, 260);
+  }
+  if (sheet && cases.length) {
+    rows.forEach(function (li, i) {
+      var a = $('a', li);
+      if (a) { a.addEventListener('click', function (e) { e.preventDefault(); openCase(i, true); }); }
+    });
+    $('.sheet-close', sheet).addEventListener('click', function () { closeCase(false); });
+    $('.sheet-prev', sheet).addEventListener('click', function () { swapCase((current + cases.length - 1) % cases.length); });
+    $('.sheet-next', sheet).addEventListener('click', function () { swapCase((current + 1) % cases.length); });
+    window.addEventListener('popstate', function () {
+      var k = fromHash();
+      if (k >= 0) { pushed = false; openCase(k, false); }
+      else if (current >= 0) { closeCase(true); }
+    });
+    sheet.addEventListener('keydown', function (e) {
+      if (e.key !== 'Tab') { return; }
+      var f = $$('button, a[href]', sheet).filter(function (el) { return el.offsetParent !== null; });
+      if (!f.length) { return; }
+      if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+    });
+  }
+
+  var lens = { x: 0, y: 0, r: 0, tx: 0, ty: 0, tr: 0, used: false, demo: 0, full: false };
+  document.addEventListener('keydown', function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) { return; }
+    if (e.key === 'Escape') { if (current >= 0) { closeCase(false); } else if (lens.full) { lens.full = false; lens.tr = 0; } return; }
+    if (current >= 0) {
+      if (e.key === 'ArrowRight') { swapCase((current + 1) % cases.length); }
+      else if (e.key === 'ArrowLeft') { swapCase((current + cases.length - 1) % cases.length); }
+      return;
+    }
+    var t = e.target;
+    if ((e.key === 'd' || e.key === 'D') && !(t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) { flipTheme(); }
+  });
+
+  // 화면에 들어온 항목을 드러낸다
+  var items = $$('.rv'), reveal = function (el) { el.classList.add('in', 'seen'); };
+  if (reduce || !('IntersectionObserver' in window)) { items.forEach(function (el) { el.classList.add('in', 'seen'); }); }
+  else {
+    var seen = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { reveal(e.target); } });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    reveal = function (el) {
+      if (el.classList.contains('in')) { return; }
+      el.classList.add('in'); seen.unobserve(el);
+      setTimeout(function () { el.classList.add('seen'); }, 1600);
+      setTimeout(function () { twang(el); }, 380);        // 16. 떠오르면서 줄이 한 번 떤다
+    };
+    items.forEach(function (el) { seen.observe(el); });
+    var counted = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { counted.unobserve(e.target); countUp(e.target, 0); } });
+    }, { rootMargin: '0px 0px -12% 0px' });
+    $$('.work [data-count]').forEach(function (el) { counted.observe(el); });
+  }
+
+  var sealEls = $$('.seal'), sealSvgs = $$('.seal svg'), sealMain = $('.say > .seal');
+  var run = $('.run'), tapeEl = $('.tape'), prog = $('.prog'), halo = $('.halo'), haloText = $('.halo span'), peek = $('.peek');
+  var bar = $('.bar'), lampEl = $('.lamp'), barOn = false;
+  function setBar(on) { if (bar && on !== barOn) { barOn = on; bar.classList.toggle('on', on); } }
+
+  // ?still 일 때: 정해 준 모습만 그리고 끝낸다
+  if (reduce) {
+    words.forEach(function (w) { w.classList.add('lit'); });
+    if (still) {
+      if (param('bar')) { setBar(true); }
+      var lampAt = param('lamp');
+      if (lampAt && lampEl) {
+        var lxy = lampAt.split(',').map(parseFloat);
+        lampEl.style.setProperty('--lx', (lxy[0] * 100) + '%'); lampEl.style.setProperty('--ly', (lxy[1] * 100) + '%');
+        lampEl.style.setProperty('--lr', clamp(window.innerWidth * 0.42, 300, 640) + 'px');
+        lampEl.style.display = 'block';
       }
+      var bent = param('str');
+      if (bent) {
+        var bv = bent.split(',').map(parseFloat), bs = strings[bv[0]];
+        if (bs) { bs.px = bv[1]; bs.y = bv[2]; drawString(bs); }
+      }
+      var lensAt = param('lens');
+      if (lensAt && alt) {
+        var xy = lensAt.split(',').map(parseFloat);
+        var place = function () { var b = hero.getBoundingClientRect(); alt.style.setProperty('--x', (xy[0] * b.width) + 'px'); alt.style.setProperty('--y', (xy[1] * b.height) + 'px'); alt.style.setProperty('--r', (xy[2] ? 4000 : clamp(window.innerWidth * 0.135, 120, 210)) + 'px'); };
+        place();
+        if ('ResizeObserver' in window) { new ResizeObserver(place).observe(hero); }
+      }
+      var pk = parseInt(param('peek'), 10);
+      if (pk && peek && rows[pk - 1]) {
+        var li = rows[pk - 1];
+        var show = function () {
+          var r = li.getBoundingClientRect();
+          $('b', peek).textContent = li.dataset.fig; $('span', peek).textContent = li.dataset.cap;
+          peek.style.setProperty('--px', (r.left + r.width * 0.56) + 'px'); peek.style.setProperty('--py', (r.top + r.height * 0.3) + 'px');
+          peek.style.setProperty('--pr', '-4deg'); peek.style.setProperty('--ps', '1');
+          peek.classList.add('on'); li.parentNode.classList.add('peeking'); li.classList.add('peeked');
+        };
+        setSpy(pk);
+        show();
+        if ('ResizeObserver' in window) { new ResizeObserver(show).observe(document.body); }
+      }
+      if (param('flip')) { $$('.lists li').forEach(function (li2, k) { if (k % 2 === 0) { li2.classList.add('flipped'); } }); }
+      var cs = parseInt(param('case'), 10);
+      if (cs && cases[cs - 1]) { fill(cs - 1); sheet.classList.add('open'); sheet.setAttribute('aria-hidden', 'false'); current = cs - 1; }
+    } else {
+      var deep0 = fromHash();
+      if (deep0 >= 0) { openCase(deep0, false); }
+      // 움직임을 줄인 화면에서도 메뉴에는 닿을 수 있어야 한다. 첫 화면을 지나면 그냥 떠 있다
+      var barCheck = function () { setBar(window.scrollY > window.innerHeight * 0.85 && current < 0); };
+      window.addEventListener('scroll', barCheck, { passive: true });
+      barCheck();
+    }
+    return;
+  }
 
-      function drawGraph() {
-        const rect = canvas.parentElement.getBoundingClientRect();
-        const w = rect.width;
-        const h = rect.height;
-        const isLight = htmlEl.getAttribute('data-theme') === 'light';
-        ctx.clearRect(0, 0, w, h);
+  // ---- 여기부터 움직이는 것들. 한 박자(프레임)마다 한 번씩 돈다 ----
+  var mx = -100, my = -100, moved = false;           // 마우스 자리(창 기준)
+  var ring = { x: -100, y: -100, s: 1, ts: 1 };
+  var card = { x: 0, y: 0, tx: 0, ty: 0, rot: 0, s: 0.6, ts: 0.6, on: false };
+  var tape = { x: 0, half: 0, dir: 1, skew: 0, drag: false, mom: 0, lastX: 0, lastT: 0, moved: 0 };
+  var seal = { ox: 0, oy: 0, vx: 0, vy: 0, drag: false, lastX: 0, lastY: 0, lastT: 0, moved: 0, spin: 0, twist: 0 };
+  var lastY = window.scrollY, lastT = performance.now(), vel = 0, t0 = lastT, activeRow = -1, lastSweep = 0;
+  var lamp = { x: window.innerWidth * 0.5, y: window.innerHeight * 0.38, r: 3000, px: 0, py: 0, has: false, at: 0 };
+  var upAcc = 0;
 
-        if (!reduceMotion) {
-          nodes.forEach(n => {
-            n.x += n.vx;
-            n.y += n.vy;
-            if (n.x < 34 || n.x > w - 34) n.vx *= -1;
-            if (n.y < 28 || n.y > h - 28) n.vy *= -1;
-            const dx = n.x - pointer.x;
-            const dy = n.y - pointer.y;
-            const dist = Math.hypot(dx, dy);
-            if (dist < 85 && dist > 1) {
-              n.x += (dx / dist) * 0.55;
-              n.y += (dy / dist) * 0.55;
-            }
-          });
-        }
+  // 18. 등불은 마우스든 손가락이든 마지막으로 닿은 자리를 따라간다
+  var track = function (e) { lamp.px = e.clientX; lamp.py = e.clientY; lamp.has = true; lamp.at = performance.now(); };
+  window.addEventListener('pointermove', track, { passive: true });
+  window.addEventListener('pointerdown', track, { passive: true });
 
-        // Edges
-        ctx.lineWidth = 1;
-        for (let i = 0; i < nodes.length; i++) {
-          for (let j = i + 1; j < nodes.length; j++) {
-            const a = nodes[i], b = nodes[j];
-            const dist = Math.hypot(a.x - b.x, a.y - b.y);
-            if (dist < 145) {
-              const alpha = (1 - dist / 145) * (isLight ? 0.32 : 0.38);
-              ctx.strokeStyle = `rgba(102, 138, 115, ${alpha.toFixed(3)})`;
-              ctx.beginPath();
-              ctx.moveTo(a.x, a.y);
-              ctx.lineTo(b.x, b.y);
-              ctx.stroke();
-            }
+  // 16. 손가락으로는 선을 누르면 튕긴다(마우스는 가까이 오기만 해도 끌려오므로 따로 튕기지 않는다)
+  window.addEventListener('pointerdown', function (e) {
+    if (current >= 0) { return; }
+    strings.forEach(function (s) {
+      if (s.hold) { return; }
+      var r = s.host.getBoundingClientRect(), ly = s.end ? r.bottom - 0.5 : r.top + 0.5;
+      if (r.width && e.clientX > r.left && e.clientX < r.right && Math.abs(e.clientY - ly) < 30) { pluck(s, (e.clientX - r.left) / r.width, e.clientY < ly ? -320 : 320); }
+    });
+  }, { passive: true });
+  var R = function () { return clamp(window.innerWidth * 0.135, 120, 210); };
+  var feel = null;
+  var cover = function () { var b = hero.getBoundingClientRect(); return Math.hypot(Math.max(lens.tx, b.width - lens.tx), Math.max(lens.ty, b.height - lens.ty)) + 40; };
+
+  // 2. 문장을 누르면 그 자리에서 원이 퍼져 전체가 영문으로 뒤집힌다. 다시 누르면 돌아온다
+  if (h1 && alt) {
+    h1.addEventListener('click', function (e) {
+      var b = hero.getBoundingClientRect();
+      lens.used = true; lens.demo = 0;
+      lens.tx = e.clientX - b.left; lens.ty = e.clientY - b.top;
+      if (lens.r < 2) { lens.x = lens.tx; lens.y = lens.ty; }
+      lens.full = !lens.full;
+      lens.tr = lens.full ? cover() : (fine ? R() : 0);
+    });
+  }
+
+  if (fine) {
+    feel = function (t) {
+      var onLink = !!(t && t.closest('a, button'));
+      var tagged = t && t.closest('[data-cursor]');
+      halo.classList.toggle('link', onLink && !tagged);
+      halo.classList.toggle('tag', !!tagged);
+      if (tagged) { haloText.textContent = tagged.dataset.cursor; }
+      ring.ts = onLink && !tagged ? 1.7 : 1;
+      if (!lens.full) {
+        var overH1 = !!(t && t.closest('.say h1'));
+        if (overH1) { lens.used = true; lens.demo = 0; }
+        lens.tr = overH1 ? R() : 0;
+      }
+    };
+    window.addEventListener('pointermove', function (e) {
+      mx = e.clientX; my = e.clientY;
+      if (!moved) { moved = true; ring.x = mx; ring.y = my; halo.classList.add('on'); }
+      feel(e.target instanceof Element ? e.target : null);
+    }, { passive: true });
+    root.addEventListener('pointerleave', function () { if (!lens.full) { lens.tr = 0; } halo.classList.remove('on'); moved = false; });
+
+    // 6. 따라오는 카드
+    $$('.work li[data-fig]').forEach(function (li) {
+      li.addEventListener('pointerenter', function () {
+        $('b', peek).textContent = li.dataset.fig; $('span', peek).textContent = li.dataset.cap;
+        if (!card.on) { card.x = mx + 26; card.y = my + 22; }
+        card.on = true; card.ts = 1; peek.classList.add('on');
+      });
+      li.addEventListener('pointerleave', function () { card.on = false; card.ts = 0.6; peek.classList.remove('on'); });
+    });
+
+    // 4. 끌려오는 메뉴
+    $$('[data-mag]').forEach(function (el) {
+      el.addEventListener('pointermove', function (e) {
+        var r = el.getBoundingClientRect();
+        el.style.transform = 'translate(' + ((e.clientX - (r.left + r.width / 2)) * 0.35).toFixed(1) + 'px,' + ((e.clientY - (r.top + r.height / 2)) * 0.45).toFixed(1) + 'px)';
+      });
+      el.addEventListener('pointerleave', function () { el.style.transform = ''; });
+    });
+  }
+
+  // 3. 대상 표시를 잡아서 끈다. 놓으면 용수철처럼 돌아간다
+  if (sealMain) {
+    sealMain.addEventListener('pointerdown', function (e) {
+      if (e.button) { return; }
+      seal.drag = true; seal.moved = 0; seal.lastX = e.clientX; seal.lastY = e.clientY; seal.lastT = performance.now(); seal.vx = 0; seal.vy = 0;
+      sealMain.classList.add('drag');
+      try { sealMain.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    sealMain.addEventListener('pointermove', function (e) {
+      if (!seal.drag) { return; }
+      var now = performance.now(), dt = Math.max(1, now - seal.lastT), dx = e.clientX - seal.lastX, dy = e.clientY - seal.lastY;
+      seal.ox += dx; seal.oy += dy; seal.moved += Math.abs(dx) + Math.abs(dy);
+      seal.vx = dx / dt * 1000; seal.vy = dy / dt * 1000; seal.twist += dx * 0.9;
+      seal.lastX = e.clientX; seal.lastY = e.clientY; seal.lastT = now;
+    });
+    var drop = function () { seal.drag = false; sealMain.classList.remove('drag'); };
+    sealMain.addEventListener('pointerup', drop);
+    sealMain.addEventListener('pointercancel', drop);
+    sealMain.addEventListener('click', function (e) { if (seal.moved > 8) { e.preventDefault(); } });
+    sealMain.addEventListener('dragstart', function (e) { e.preventDefault(); });
+  }
+
+  // 8. 띠를 잡아서 끈다. 놓으면 밀던 힘이 남아 흐른다
+  if (tapeEl && run) {
+    tape.half = run.scrollWidth / 2;
+    window.addEventListener('resize', function () { tape.half = run.scrollWidth / 2; });
+    tapeEl.addEventListener('pointerdown', function (e) {
+      if (e.button) { return; }
+      tape.drag = true; tape.moved = 0; tape.mom = 0; tape.lastX = e.clientX; tape.lastT = performance.now();
+      tapeEl.classList.add('drag');
+      try { tapeEl.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    tapeEl.addEventListener('pointermove', function (e) {
+      if (!tape.drag) { return; }
+      var now = performance.now(), dt = Math.max(1, now - tape.lastT), dx = e.clientX - tape.lastX;
+      tape.x += dx; tape.moved += Math.abs(dx); tape.mom = clamp(dx / dt, -2.6, 2.6);
+      tape.lastX = e.clientX; tape.lastT = now;
+    });
+    var letGo = function () { tape.drag = false; tapeEl.classList.remove('drag'); };
+    tapeEl.addEventListener('pointerup', letGo);
+    tapeEl.addEventListener('pointercancel', letGo);
+    tapeEl.addEventListener('click', function (e) { if (tape.moved > 8) { e.preventDefault(); } });
+    tapeEl.addEventListener('dragstart', function (e) { e.preventDefault(); });
+  }
+
+  // 2. 처음 한 번은 돋보기가 스스로 문장을 훑고 지나간다
+  setTimeout(function () { if (!lens.used && alt && window.scrollY < 40 && current < 0) { lens.demo = performance.now(); } }, 3000);
+
+  // 주소에 프로젝트의 이름표가 붙어 들어왔으면 그 상세 화면을 연다
+  var deep = fromHash();
+  if (deep >= 0) { setTimeout(function () { openCase(deep, false); }, 1700); }
+
+  function tick(now) {
+    var dt = Math.min(64, now - lastT); lastT = now;
+    var sy = window.scrollY, vh = window.innerHeight;
+    var dsy = sy - lastY, v = dsy / (dt || 16); lastY = sy;        // px/ms
+    // 따라가는 속도를 화면 주사율과 상관없이 같게: 프레임당 비율 k 를 지난 시간에 맞춰 바꾼다
+    var f = function (k) { return 1 - Math.pow(1 - k, dt / 16.7); };
+    vel += (v - vel) * f(0.18);
+    if (v !== 0 && moved && feel && !lens.demo) { feel(document.elementFromPoint(mx, my)); }
+
+    // 드러내기의 안전망: 관찰자가 놓친 항목도 화면에 들어와 있으면 드러낸다
+    if (now - lastSweep > 320) {
+      lastSweep = now;
+      for (var q0 = 0; q0 < items.length; q0++) {
+        if (items[q0].classList.contains('in')) { continue; }
+        var ir = items[q0].getBoundingClientRect();
+        if (ir.top < vh * 0.94 && ir.bottom > 0) { reveal(items[q0]); }
+      }
+    }
+
+    // 4. 읽은 만큼 차는 선
+    var max = document.documentElement.scrollHeight - vh;
+    prog.style.setProperty('--p', max > 0 ? clamp(sy / max, 0, 1).toFixed(4) : '0');
+
+    // 11. 첫 화면은 제자리에서 조금 작아지며 흐려지고, 14. 끝에서는 연락처가 드러난다
+    var hb = hero.getBoundingClientRect();
+    (stack || hero).style.setProperty('--hp', clamp(sy / (hb.height || vh), 0, 1).toFixed(4));
+    var fp = 0;
+    if (stack && footer) {
+      var fh = footer.offsetHeight || 1;
+      fp = clamp((vh - stack.getBoundingClientRect().bottom) / fh, 0, 1);
+      footer.style.setProperty('--fp', fp.toFixed(4));
+    }
+
+    // 17. 내려갈 때는 메뉴를 숨기고, 첫 화면을 지나서 위로 올리면 내려온다
+    if (bar) {
+      if (sy < (hb.height || vh) * 0.85 || current >= 0) { upAcc = 0; setBar(false); }
+      else if (dsy > 1) { upAcc = 0; setBar(false); }
+      else if (dsy < 0) { upAcc -= dsy; if (upAcc > 26) { setBar(true); } }
+    }
+
+    // 16. 줄. 먼저 자리를 다 읽고, 그다음에 고쳐 그린다. 가려진 줄(본문 밑의 첫 화면, 아직 드러나지 않은 연락처)은 건너뛴다
+    if (strings.length && current < 0) {
+      var rects = [], si, st;
+      for (si = 0; si < strings.length; si++) { rects[si] = strings[si].host.getBoundingClientRect(); }
+      for (si = 0; si < strings.length; si++) {
+        st = strings[si];
+        var sr = rects[si], was = st.y;
+        var hidden = !sr.width || sr.bottom < -60 || sr.top > vh + 60 || (st.where === 1 && sy >= hb.height) || (st.where === 2 && fp <= 0);
+        if (hidden) { if (st.y || st.v) { st.y = 0; st.v = 0; st.hold = false; drawString(st); } continue; }
+        var ly = st.end ? sr.bottom - 0.5 : sr.top + 0.5, off = my - ly;
+        if (fine && moved && mx > sr.left - 14 && mx < sr.right + 14 && Math.abs(off) < BAND) {
+          // 마우스가 가까이 있으면 그쪽으로 끌려온다
+          st.hold = true; st.px = (mx - sr.left) / sr.width; st.v = 0;
+          st.y += (off * 0.88 - st.y) * f(0.4);
+        } else {
+          // 놓이면 용수철처럼 떨다가 멈춘다
+          st.hold = false;
+          if (st.y || st.v) {
+            for (var n2 = Math.ceil(dt / 8), h2 = dt / n2 / 1000; n2 > 0; n2--) { st.v += (-380 * st.y - 5.6 * st.v) * h2; st.y += st.v * h2; }
+            st.y = clamp(st.y, -BAND, BAND);
+            if (Math.abs(st.y) < 0.06 && Math.abs(st.v) < 3) { st.y = 0; st.v = 0; }
           }
         }
-
-        // Nodes
-        ctx.font = '10px "IBM Plex Mono", monospace';
-        nodes.forEach((n, idx) => {
-          const isAccent = idx % 3 === 0;
-          ctx.fillStyle = isAccent ? '#668a73' : (isLight ? '#101311' : '#f2f1eb');
-          ctx.fillRect(n.x - 3, n.y - 3, 6, 6);
-          ctx.fillStyle = isLight ? 'rgba(16,19,17,0.72)' : 'rgba(242,241,235,0.74)';
-          ctx.fillText(n.label, n.x + 8, n.y + 3);
-        });
-
-        if (!reduceMotion) animId = requestAnimationFrame(drawGraph);
+        if (st.y !== was) { drawString(st); }
       }
+    }
 
-      canvas.addEventListener('pointermove', e => {
-        const rect = canvas.getBoundingClientRect();
-        pointer.x = e.clientX - rect.left;
-        pointer.y = e.clientY - rect.top;
-      });
-      canvas.addEventListener('pointerleave', () => { pointer.x = -999; pointer.y = -999; });
-      window.addEventListener('resize', () => {
-        resizeCanvas();
-        if (reduceMotion) drawGraph();
-      });
-      resizeCanvas();
-      if (reduceMotion) {
-        document.getElementById('canvasStatus').textContent = 'Static (Reduced Motion)';
-        drawGraph();
-      } else {
-        drawGraph();
+    // 18. 등불: 닿은 자리를 따라가고, 한동안 가만히 있으면 넓어져서 화면 전체가 밝아진다
+    if (lampEl && root.dataset.theme === 'ink') {
+      var awake = lamp.has && now - lamp.at < 2600;
+      if (lamp.has) { lamp.x += (lamp.px - lamp.x) * f(0.16); lamp.y += (lamp.py - lamp.y) * f(0.16); }
+      lamp.r += ((awake ? clamp(window.innerWidth * 0.42, 300, 640) : 3000) - lamp.r) * f(awake ? 0.09 : 0.018);
+      lampEl.style.setProperty('--lx', lamp.x.toFixed(1) + 'px');
+      lampEl.style.setProperty('--ly', lamp.y.toFixed(1) + 'px');
+      lampEl.style.setProperty('--lr', lamp.r.toFixed(1) + 'px');
+    }
+
+    // 3. 대상 표시: 천천히 돌다가 스크롤하면 더 돌고, 끌었다 놓으면 튕겨 돌아간다
+    if (!seal.drag) {
+      var k = 150, c = 13, s = dt / 1000;
+      seal.vx += (-k * seal.ox - c * seal.vx) * s; seal.vy += (-k * seal.oy - c * seal.vy) * s;
+      seal.ox += seal.vx * s; seal.oy += seal.vy * s;
+      if (Math.abs(seal.ox) + Math.abs(seal.oy) < 0.05 && Math.abs(seal.vx) + Math.abs(seal.vy) < 0.5) { seal.ox = 0; seal.oy = 0; seal.vx = 0; seal.vy = 0; }
+    }
+    seal.spin += (seal.twist - seal.spin) * f(0.08);
+    var angle = (now - t0) * 0.0095 + sy * 0.22 + seal.spin;
+    for (var i = 0; i < sealEls.length; i++) {
+      sealEls[i].style.transform = 'translate(' + seal.ox.toFixed(1) + 'px,' + seal.oy.toFixed(1) + 'px)';
+      sealSvgs[i].style.transform = 'rotate(' + angle.toFixed(2) + 'deg)';
+    }
+
+    // 2. 돋보기
+    if (alt) {
+      if (lens.demo) {
+        var p = (now - lens.demo) / 2300, hr = h1.getBoundingClientRect();
+        if (p >= 1) { lens.demo = 0; lens.tr = 0; }
+        else {
+          lens.tx = hr.left - hb.left + hr.width * (0.02 + 0.9 * (p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2));
+          lens.ty = hr.top - hb.top + hr.height * (0.36 + 0.3 * p);
+          lens.tr = R() * 0.82 * Math.sin(Math.PI * Math.min(1, p * 1.04));
+          if (lens.r < 2) { lens.x = lens.tx; lens.y = lens.ty; }   // 문장 첫머리에서 제자리로 커진다. 이 줄이 없으면 작은 점이 화면 구석(0, 0)에서 날아온다
+        }
+      } else if (lens.full) {
+        lens.tr = cover();
+      } else if (moved) {
+        lens.tx = mx - hb.left; lens.ty = my - hb.top;
+        if (lens.tr > 0) { var under = document.elementFromPoint(mx, my); if (!under || !under.closest('.say h1')) { lens.tr = 0; } }
       }
-      void animId;
+      lens.x += (lens.tx - lens.x) * f(0.2); lens.y += (lens.ty - lens.y) * f(0.2); lens.r += (lens.tr - lens.r) * f(lens.full || lens.r > R() * 1.5 ? 0.075 : 0.13);
+      alt.style.setProperty('--x', lens.x.toFixed(1) + 'px');
+      alt.style.setProperty('--y', lens.y.toFixed(1) + 'px');
+      alt.style.setProperty('--r', (lens.r < 0.5 ? 0 : lens.r).toFixed(1) + 'px');
+    }
 
-      // ---------- Active Nav Highlight on Scroll ----------
-      const navLinks = Array.from(document.querySelectorAll('.nav-links a'));
-      const sectionIds = navLinks.map(a => a.getAttribute('href').slice(1));
-      const observer = new IntersectionObserver(entries => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === `#${entry.target.id}`));
-          }
-        });
-      }, { rootMargin: '-35% 0px -55% 0px' });
-      sectionIds.forEach(id => {
-        const el = document.getElementById(id);
-        if (el) observer.observe(el);
-      });
-    })();
-  </script>
+    if (fine) {
+      // 4. 고리
+      ring.x += (mx - ring.x) * f(0.2); ring.y += (my - ring.y) * f(0.2); ring.s += (ring.ts - ring.s) * f(0.16);
+      halo.style.setProperty('--cx', ring.x.toFixed(1) + 'px');
+      halo.style.setProperty('--cy', ring.y.toFixed(1) + 'px');
+      halo.style.setProperty('--cs', ring.s.toFixed(3));
+      halo.classList.toggle('off', (lens.r > 8 && !lens.full) || card.on);
+
+      // 6. 카드. 창 오른쪽이나 아래에 닿으면 반대쪽에 붙는다
+      var w = 248, h = 150;
+      card.tx = mx + 26 + w > window.innerWidth - 12 ? mx - 26 - w : mx + 26;
+      card.ty = my + 22 + h > vh - 12 ? my - 22 - h : my + 22;
+      var before = card.x;
+      card.x += (card.tx - card.x) * f(0.16); card.y += (card.ty - card.y) * f(0.16); card.s += (card.ts - card.s) * f(0.18);
+      card.rot += (clamp((card.x - before) * 0.7, -11, 11) - card.rot) * f(0.14);
+      peek.style.setProperty('--px', card.x.toFixed(1) + 'px');
+      peek.style.setProperty('--py', card.y.toFixed(1) + 'px');
+      peek.style.setProperty('--pr', card.rot.toFixed(2) + 'deg');
+      peek.style.setProperty('--ps', card.s.toFixed(3));
+    }
+
+    // 5. 낱말이 진해지는 문단
+    if (words.length) {
+      var cb = claim.getBoundingClientRect();
+      var lit = Math.round(clamp((vh * 0.9 - cb.top) / (vh * 0.52 + cb.height), 0, 1) * words.length);
+      if (lit !== claim._lit) { claim._lit = lit; for (var j = 0; j < words.length; j++) { words[j].classList.toggle('lit', j < lit); } }
+    }
+
+    // 12. 화면 가운데에 온 프로젝트를 센다. 터치 기기에서는 그 줄이 켜진다
+    if (rows.length) {
+      var best = -1, dist = Infinity, list = rows[0].parentNode, lr = list.getBoundingClientRect();
+      if (lr.top < vh * 0.62 && lr.bottom > vh * 0.38) {
+        for (var m = 0; m < rows.length; m++) {
+          var rr = rows[m].getBoundingClientRect(), d2 = Math.abs((rr.top + rr.bottom) / 2 - vh * 0.5);
+          if (d2 < dist) { dist = d2; best = m; }
+        }
+      }
+      if (best !== activeRow) {
+        activeRow = best;
+        if (best >= 0) { setSpy(best + 1); }
+        if (!fine) {
+          list.classList.toggle('spying', best >= 0);
+          for (var a2 = 0; a2 < rows.length; a2++) { rows[a2].classList.toggle('active', a2 === best); }
+        }
+      }
+    }
+
+    // 8. 띠
+    if (run && tape.half > 0) {
+      if (!tape.drag) {
+        if (Math.abs(vel) > 0.05) { tape.dir = vel > 0 ? 1 : -1; }
+        tape.x += (-(0.045 + Math.min(2.4, Math.abs(vel)) * 0.9) * tape.dir + tape.mom) * dt;
+        tape.mom *= Math.pow(0.94, dt / 16.7);
+        if (Math.abs(tape.mom) < 0.004) { tape.mom = 0; }
+      }
+      while (tape.x <= -tape.half) { tape.x += tape.half; }
+      while (tape.x > 0) { tape.x -= tape.half; }
+      tape.skew += (clamp(-(vel * 5.5 + (tape.drag ? 0 : -tape.mom * 3.5)), -9, 9) - tape.skew) * f(0.12);
+      run.style.transform = 'translate3d(' + tape.x.toFixed(1) + 'px,0,0) skewX(' + tape.skew.toFixed(2) + 'deg)';
+    }
+
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
 </body>
 </html>
